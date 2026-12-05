@@ -151,7 +151,8 @@ export default function MoodboardPrint() {
     try {
       const sheets = Array.from(el.querySelectorAll<HTMLElement>('.mb-sheet'))
       const name = `${(mb.name || 'moodboard').replace(/[\\/:*?"<>|]+/g, '-').trim()}.pdf`
-      await exportSheetsPdf(sheets, name, (d, t) => setProgress(`${d}/${t}`))
+      const failed = await exportSheetsPdf(sheets, name, (d, t) => setProgress(`${d}/${t}`))
+      if (failed) alert(`${failed} ${failed === 1 ? 'fotku' : failed < 5 ? 'fotky' : 'fotek'} se nepodařilo stáhnout, v PDF po nich zůstal prázdný čtverec.`)
     } catch (e) {
       alert('PDF se nepodařilo vytvořit: ' + (e as Error).message)
     } finally {
