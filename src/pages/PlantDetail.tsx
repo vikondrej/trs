@@ -17,6 +17,8 @@ import {
   lc,
   WATER_LABELS,
   isWoodyType,
+  sortCategories,
+  treeSize,
 } from '../data/types'
 
 function Row({ k, children }: { k: string; children: ReactNode }) {
@@ -55,13 +57,16 @@ export default function PlantDetail() {
     <div className="page detail">
       <header className="pagehead">
         <div>
-          <h1 className="sci">{plantName(p)}</h1>
+          <h1 className="sci">
+            {plantName(p)}
+            {treeSize(p) && <span className="sizecat"> ({treeSize(p)})</span>}
+          </h1>
           <p className="sub">
             {p.czechName} {p.family && `· ${p.family}`} · {PLANT_TYPE_LABELS[p.type] ?? p.type}
           </p>
           {!!p.categories?.length && (
             <p className="tags">
-              {p.categories.map((c) => (
+              {sortCategories(p.categories).map((c) => (
                 <span key={c} className={`tag ${categoryTone(c)}`}>#{lc(c)}</span>
               ))}
             </p>

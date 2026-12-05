@@ -54,6 +54,7 @@ export const lc = (s: string) => s.toLocaleLowerCase('cs')
 
 /** Barva štítku kategorie (1–4), stálá pro každou kategorii. */
 export function categoryTone(c: string): string {
+  if (c === 'Klimastrom') return 'toneKlima'
   const all: readonly string[] = [...CATEGORIES, ...WOODY_CATEGORIES]
   const i = all.indexOf(c)
   return `tone${((i < 0 ? c.length : i) % 4) + 1}`
@@ -299,6 +300,22 @@ export interface Moodboard {
   /** Podtitulek do hlavičky, např. zahrada nebo klient */
   subtitle?: string
   plantIds: string[]
+}
+
+/** Klimastrom má přednost, aby byl na dlaždici vždy vidět. */
+export const sortCategories = (cs: readonly string[]) =>
+  [...cs].sort((a, b) => Number(b === 'Klimastrom') - Number(a === 'Klimastrom'))
+
+/** Velikostní kategorie stromu podle výšky a šířky koruny (bere se vyšší z obou). */
+export function treeSize(p: Plant): string | undefined {
+  if (p.type !== 'strom') return undefined
+  const h = p.tree?.heightM?.max ?? p.tree?.heightM?.min
+  const w = p.tree?.widthM?.max ?? p.tree?.widthM?.min
+  const ranks: number[] = []
+  if (h) ranks.push(h <= 8 ? 0 : h <= 16 ? 1 : 2)
+  if (w) ranks.push(w <= 6 ? 0 : w <= 9 ? 1 : 2)
+  if (!ranks.length) return undefined
+  return ['malý strom', 'střední strom', 'velký strom'][Math.max(...ranks)]
 }
 
 export function plantName(p: Plant): string {

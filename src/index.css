@@ -328,3 +328,9 @@ input[type='checkbox'] { width: 22px; min-height: 22px; accent-color: var(--gree
 .tile .tag { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 0.72rem; line-height: 16px; padding: 2px 8px; }
 .tile .tag.more { position: absolute; right: 0; bottom: 0; padding: 2px 7px; }
 .tag.more { background: var(--accent-soft); color: var(--muted); }
+
+/* Klimastrom: kontrastní štítek */
+.toneKlima { background: #ff4f1f !important; color: #fff !important; border-color: transparent !important; font-weight: 700 !important; }
+.sizecat { font-style: normal; font-weight: 500; color: var(--muted); font-size: 0.6em; white-space: nowrap; }
+.sizehint { margin: 10px 0 4px; font-size: 0.95rem; }
+.sizehint small { color: var(--muted); }

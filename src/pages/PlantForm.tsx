@@ -32,6 +32,7 @@ import {
   SOIL_TYPES,
   WATER_LABELS,
   type Water,
+  treeSize,
 } from '../data/types'
 
 const empty = (): Plant => ({
@@ -338,6 +339,12 @@ export default function PlantForm() {
               <input inputMode="decimal" value={p.perM2 ?? ''} onChange={(e) => set('perM2', num(e.target.value))} />
             </Field>
           </div>
+        )}
+        {isWoody && p.type === 'strom' && (
+          <p className="sizehint">
+            Velikost: <strong>{treeSize(p) ?? '—'}</strong>
+            <small> (doplní se podle výšky a šířky koruny: malý do 8 m / 6 m, střední 8–16 m / 6–9 m, velký nad 16 m / 9 m)</small>
+          </p>
         )}
         <span className="lbl">Barva květu</span>
         <Chips options={FLOWER_COLORS} value={p.flowerColors} onChange={(v) => set('flowerColors', v)} swatch={(c) => COLOR_SWATCH[c]} />

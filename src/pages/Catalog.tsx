@@ -23,6 +23,8 @@ import {
   type PlantType,
   type Category,
   lc,
+  sortCategories,
+  treeSize,
 } from '../data/types'
 
 export default function Catalog() {
@@ -164,10 +166,12 @@ export default function Catalog() {
               </div>
               <div className="cardbody">
                 <strong className="sci">{plantName(p)}</strong>
-                {p.czechName && <span className="cz">{p.czechName}</span>}
+                {(p.czechName || treeSize(p)) && (
+                  <span className="cz">{[p.czechName, treeSize(p) && `(${treeSize(p)})`].filter(Boolean).join(' ')}</span>
+                )}
                 {!!p.categories?.length && (
                   <span className="tags">
-                    {p.categories.slice(0, 4).map((c) => (
+                    {sortCategories(p.categories).slice(0, 4).map((c) => (
                       <span key={c} className={`tag ${categoryTone(c)}`}>#{lc(c)}</span>
                     ))}
                     {p.categories.length > 4 && (
