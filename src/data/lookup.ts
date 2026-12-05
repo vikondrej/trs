@@ -58,18 +58,20 @@ interface WdEntity {
   claims?: Record<string, { mainsnak?: { datavalue?: { value: unknown } } }[]>
 }
 
-/** Wikimedia Commons: fotky s autorem a licencí. */
-export async function searchCommons(query: string): Promise<Photo[]> {
+const COMMONS_EXCLUDE = '-herbarium -illustration -drawing -Köhler -Thomé -map -distribution -range'
+
+/** Jedno hledání na Commons (jen soubory s licencí). */
+async function commonsQuery(search: string, limit: number, label?: string): Promise<Photo[]> {
   const u = new URL('https://commons.wikimedia.org/w/api.php')
   u.search = new URLSearchParams({
     action: 'query',
     generator: 'search',
-    gsrsearch: `filetype:bitmap ${query}`,
+    gsrsearch: `filetype:bitmap ${search} ${COMMONS_EXCLUDE}`,
     gsrnamespace: '6',
-    gsrlimit: '24',
+    gsrlimit: String(limit),
     prop: 'imageinfo',
     iiprop: 'url|extmetadata',
-    iiurlwidth: '800',
+    iiurlwidth: '1200',
     iiextmetadatafilter: 'Artist|LicenseShortName|LicenseUrl',
     format: 'json',
     origin: '*',
@@ -92,10 +94,44 @@ export async function searchCommons(query: string): Promise<Photo[]> {
           sourceUrl: ii.descriptionurl,
           author: stripHtml(ii.extmetadata?.Artist?.value) || 'neuveden',
           license: lic,
-          source: 'Wikimedia Commons',
+          source: label ? `Wikimedia Commons (${label})` : 'Wikimedia Commons',
         } satisfies Photo,
       ]
     })
+}
+
+/**
+ * Wikimedia Commons: nejdřív oceněné fotky (Quality / Featured / Valued images),
+ * u stromů a keřů pak celkové pohledy (habitus, alej, solitér, podzim), nakonec ostatní.
+ * Jen větší soubory (šířka nad 1000 px), bez herbářů a kreseb.
+ */
+export async function searchCommons(query: string, woody = false): Promise<Photo[]> {
+  const q = `"${query}"`
+  const searches: [string, number, string?][] = [
+    [`${q} filew:>1000 incategory:Quality_images`, 20, 'kvalitní fotka'],
+    [`${q} filew:>1000 incategory:Featured_pictures_on_Wikimedia_Commons`, 10, 'vybraná fotka'],
+    [`${q} filew:>1000 incategory:Valued_images_sorted_by_promotion_date`, 10, 'ceněná fotka'],
+  ]
+  if (woody)
+    searches.push([
+      `${q} filew:>1000 (habitus OR habit OR tree OR Baum OR Allee OR alley OR avenue OR solitary OR park OR autumn OR Herbst) -bark -leaf -leaves -fruit -seed -bud`,
+      30,
+    ])
+  searches.push([`${q} filew:>1000`, 24])
+  const res = await Promise.allSettled(searches.map(([s, n, l]) => commonsQuery(s, n, l)))
+  const seen = new Set<string>()
+  const out: Photo[] = []
+  for (const r of res) {
+    if (r.status !== 'fulfilled') continue
+    for (const ph of r.value) {
+      const key = ph.sourceUrl ?? ph.url
+      if (seen.has(key)) continue
+      seen.add(key)
+      out.push(ph)
+    }
+  }
+  // když přísné hledání nic nenajde, zkusit původní volné
+  return out.length ? out.slice(0, 60) : commonsQuery(q, 24)
 }
 
 interface CommonsInfo {

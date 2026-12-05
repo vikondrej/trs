@@ -35,6 +35,7 @@ import {
   treeSize,
   LIFESPAN_LABELS,
   type Lifespan,
+  isWoodyType,
 } from '../data/types'
 
 const empty = (): Plant => ({
@@ -130,7 +131,7 @@ export default function PlantForm() {
     if (!q) return alert('Nejdřív vyplň vědecký název.')
     setBusy('photos')
     try {
-      const [c, i] = await Promise.allSettled([searchCommons(q), searchINaturalist([p!.genus, p!.species].filter(Boolean).join(' '))])
+      const [c, i] = await Promise.allSettled([searchCommons(q, isWoodyType(p!.type)), searchINaturalist([p!.genus, p!.species].filter(Boolean).join(' '))])
       setPhotoHits([...(c.status === 'fulfilled' ? c.value : []), ...(i.status === 'fulfilled' ? i.value : [])])
     } finally {
       setBusy('')
