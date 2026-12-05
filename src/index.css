@@ -334,3 +334,8 @@ input[type='checkbox'] { width: 22px; min-height: 22px; accent-color: var(--gree
 .sizecat { font-style: normal; font-weight: 500; color: var(--muted); font-size: 0.6em; white-space: nowrap; }
 .sizehint { margin: 10px 0 4px; font-size: 0.95rem; }
 .sizehint small { color: var(--muted); }
+.wordmark { display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 1; }
+.wordmark .wm-top { font-size: 40px; font-weight: 800; letter-spacing: -0.01em; color: var(--ink); margin-right: 0.01em; }
+.wordmark .wm-sub { font-size: 11.2px; color: var(--muted); margin-top: 4px; white-space: nowrap; }
+.apphead { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+.apphead .brand img { width: 54px; height: 54px; border-radius: 13px; }

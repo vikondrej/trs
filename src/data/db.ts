@@ -147,7 +147,7 @@ export async function exportBackup(): Promise<Blob> {
 /** Import: záznam se přepíše jen tehdy, když je v záloze novější. */
 export async function importBackup(file: File): Promise<number> {
   const data = JSON.parse(await file.text()) as Backup
-  if (data.app !== 'trvalky') throw new Error('Soubor není záloha aplikace Trvalky.')
+  if (data.app !== 'trvalky') throw new Error('Soubor není záloha aplikace TRS.')
   let n = 0
   await db.transaction('rw', [db.plants, db.beds, db.plantings, db.moodboards], async () => {
     for (const [table, rows] of [

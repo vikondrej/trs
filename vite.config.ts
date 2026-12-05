@@ -14,10 +14,10 @@ export default defineConfig({
       injectRegister: false,
       includeAssets: ['favicon.svg', 'logo-light.svg', 'logo-dark.svg', 'icon-180.png', 'icon-192.png'],
       manifest: {
-        name: 'Trvalky – katalog a plánovač záhonů',
-        short_name: 'Trvalky',
+        name: 'TRS – trvalky a stromy',
+        short_name: 'TRS',
         lang: 'cs',
-        description: 'Osobní katalog rostlin a plánovač trvalkových záhonů',
+        description: 'TRS – osobní katalog trvalek a stromů, plánovač záhonů a palety kvetení',
         theme_color: '#0b2b26',
         background_color: '#0b2b26',
         display: 'standalone',

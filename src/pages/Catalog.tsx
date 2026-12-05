@@ -1,3 +1,4 @@
+import Wordmark from '../components/Wordmark'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -64,11 +65,14 @@ export default function Catalog() {
 
   return (
     <div className="page">
-      <header className="pagehead">
+      <div className="apphead">
         <div className="brand">
           <img src={isDark ? './logo-dark.svg' : './logo-light.svg'} alt="" />
-          <h1>Knihovna rostlin</h1>
+          <Wordmark />
         </div>
+      </div>
+      <header className="pagehead">
+        <h1>Knihovna rostlin</h1>
         <Link className="btn primary" to="/rostlina/nova">
           + Přidat
         </Link>
