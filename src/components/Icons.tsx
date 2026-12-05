@@ -25,6 +25,18 @@ export const IconPlanner = () => (
   </svg>
 )
 
+/** Moodboardy: mřížka čtyř plných čtverců. */
+export const IconMoodboard = () => (
+  <svg {...base}>
+    <g fill="currentColor">
+      <rect x="3.5" y="3.5" width="7.6" height="7.6" rx="1.6" />
+      <rect x="12.9" y="3.5" width="7.6" height="7.6" rx="1.6" />
+      <rect x="3.5" y="12.9" width="7.6" height="7.6" rx="1.6" />
+      <rect x="12.9" y="12.9" width="7.6" height="7.6" rx="1.6" />
+    </g>
+  </svg>
+)
+
 /** Nastavení: tři tečky. */
 export const IconSettings = () => (
   <svg {...base}>

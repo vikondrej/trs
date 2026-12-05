@@ -43,7 +43,7 @@ export default function MoodboardEditor() {
   return (
     <div className="page">
       <header className="pagehead">
-        <Link to="/zahony" className="btn link">← Plánovač</Link>
+        <Link to="/moodboardy" className="btn link">← Moodboardy</Link>
         <button className="btn primary" disabled={!chosen.length} onClick={() => nav(`/moodboardy/${mb.id}/tisk`)}>
           Náhled a export
         </button>
@@ -123,7 +123,7 @@ export default function MoodboardEditor() {
         onClick={async () => {
           if (confirm('Smazat tento moodboard? Rostliny v knihovně zůstanou.')) {
             await deleteMoodboard(mb.id)
-            nav('/zahony')
+            nav('/moodboardy')
           }
         }}
       >

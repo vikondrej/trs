@@ -238,8 +238,6 @@ input[type='checkbox'] { width: 22px; min-height: 22px; accent-color: var(--gree
 .seg button.on { background: var(--accent); color: var(--accent-ink); }
 
 /* ---------- Moodboard: editor ---------- */
-.mbhead { margin-top: 40px; }
-.mbhead h2 { margin: 0; font-size: 1.3rem; }
 .mbpick .row { flex-wrap: nowrap; }
 .mbpick .search { flex: 1; }
 .mblist { list-style: none; margin: 8px 0 0; padding: 0; max-height: 50vh; overflow: auto; }
@@ -310,4 +308,8 @@ input[type='checkbox'] { width: 22px; min-height: 22px; accent-color: var(--gree
   html.printing-moodboard .mb-print { padding: 0; }
   html.printing-moodboard .mb-sheets { max-width: none; }
   html.printing-moodboard .mb-sheets > .mb-sheet { zoom: 1; margin: 0; box-shadow: none; break-after: page; }
+}
+@media (max-width: 460px) {
+  .tabbar { gap: 0; }
+  .tabbar a { min-width: 0; flex: 1; padding: 4px 2px; }
 }

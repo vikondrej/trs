@@ -7,9 +7,10 @@ import PlantForm from './pages/PlantForm'
 import Beds from './pages/Beds'
 import BedEditor from './pages/BedEditor'
 import Settings from './pages/Settings'
+import Moodboards from './pages/Moodboards'
 import MoodboardEditor from './pages/MoodboardEditor'
 import MoodboardPrint from './pages/MoodboardPrint'
-import { IconLibrary, IconPlanner, IconSettings } from './components/Icons'
+import { IconLibrary, IconMoodboard, IconPlanner, IconSettings } from './components/Icons'
 
 export default function App() {
   useEffect(() => {
@@ -27,6 +28,7 @@ export default function App() {
             <Route path="/rostlina/:id/upravit" element={<PlantForm />} />
             <Route path="/zahony" element={<Beds />} />
             <Route path="/zahony/:id" element={<BedEditor />} />
+            <Route path="/moodboardy" element={<Moodboards />} />
             <Route path="/moodboardy/:id" element={<MoodboardEditor />} />
             <Route path="/moodboardy/:id/tisk" element={<MoodboardPrint />} />
             <Route path="/nastaveni" element={<Settings />} />
@@ -40,6 +42,10 @@ export default function App() {
           <NavLink to="/zahony">
             <span className="badge"><IconPlanner /></span>
             Plánovač
+          </NavLink>
+          <NavLink to="/moodboardy">
+            <span className="badge"><IconMoodboard /></span>
+            Moodboardy
           </NavLink>
           <NavLink to="/nastaveni">
             <span className="badge"><IconSettings /></span>
