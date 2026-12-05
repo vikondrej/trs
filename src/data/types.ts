@@ -94,6 +94,8 @@ export interface Photo {
   kind?: 'kvet' | 'rostlina' | 'list' | 'zima' | 'jine'
   /** Vlastní fotka uložená v zařízení */
   blob?: Blob
+  /** Cesta k vlastní fotce v úložišti Supabase */
+  storagePath?: string
 }
 
 export interface SourceRef {

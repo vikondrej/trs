@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Account from '../components/Account'
 import { exportBackup, importBackup, requestPersistence } from '../data/db'
 
 export default function Settings() {
@@ -82,7 +83,7 @@ export default function Settings() {
 
       <section>
         <h2>Synchronizace</h2>
-        <p className="hint">Synchronizace mezi iPadem a počítačem přes Supabase se připravuje.</p>
+        <Account />
       </section>
 
       <section>

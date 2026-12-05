@@ -109,3 +109,4 @@ input[type='checkbox'] { width: 22px; min-height: 22px; accent-color: var(--acce
 .props dd { margin: 0; }
 .notes { white-space: pre-wrap; }
 .hint { color: var(--muted); font-size: 0.9rem; }
+.err { color: var(--danger); }

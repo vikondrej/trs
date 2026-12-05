@@ -5,6 +5,7 @@ export const db = new Dexie('trvalky') as Dexie & {
   plants: EntityTable<Plant, 'id'>
   beds: EntityTable<Bed, 'id'>
   plantings: EntityTable<Planting, 'id'>
+  meta: EntityTable<{ key: string; value: unknown }, 'key'>
 }
 
 db.version(1).stores({
@@ -12,16 +13,30 @@ db.version(1).stores({
   beds: 'id, updatedAt, name',
   plantings: 'id, updatedAt, bedId, plantId',
 })
+db.version(2).stores({
+  meta: 'key',
+})
+
+type Listener = () => void
+const changeListeners = new Set<Listener>()
+/** Synchronizace se přihlásí k odběru lokálních změn. */
+export const onLocalChange = (fn: Listener) => {
+  changeListeners.add(fn)
+  return () => changeListeners.delete(fn)
+}
+const notify = () => changeListeners.forEach((fn) => fn())
 
 export const newId = () => crypto.randomUUID()
 
 export async function savePlant(p: Plant) {
   await db.plants.put({ ...p, updatedAt: Date.now() })
+  notify()
 }
 
 export async function deletePlant(id: string) {
   // měkké smazání kvůli pozdější synchronizaci
   await db.plants.update(id, { deleted: true, updatedAt: Date.now() })
+  notify()
 }
 
 /** Požádá prohlížeč o trvalé úložiště (Safari ho ochotněji dává aplikacím na ploše). */
@@ -93,5 +108,6 @@ export async function importBackup(file: File): Promise<number> {
       }
     }
   })
+  notify()
   return n
 }
