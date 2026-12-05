@@ -18,6 +18,7 @@ import {
 import {
   COLOR_SWATCH,
   LIGHT_LABELS,
+  BED_LIGHTS,
   MOISTURE_LABELS,
   MONTHS,
   plantName,
@@ -368,7 +369,7 @@ function BedSettings({ bed, onDelete }: { bed: Bed; onDelete: () => void }) {
         <label className="field">
           <span>Světlo</span>
           <select value={light} onChange={(e) => setLight(e.target.value as Light)}>
-            {(Object.keys(LIGHT_LABELS) as Light[]).map((l) => <option key={l} value={l}>{LIGHT_LABELS[l]}</option>)}
+            {BED_LIGHTS.map((l) => <option key={l} value={l}>{LIGHT_LABELS[l]}</option>)}
           </select>
         </label>
         <label className="field">

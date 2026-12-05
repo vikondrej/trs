@@ -24,6 +24,7 @@ export const CATEGORIES = [
   'Ruderální rostliny',
   'Dešťové záhony',
   'Pro opylovače',
+  'Stálezelené',
 ] as const
 
 /** Kategorie pro stromy a keře, inspirované členěním treesforthee.com. */
@@ -87,12 +88,15 @@ export function normalizePlant(p: Plant): Plant {
   }
 }
 
-export type Light = 'slunce' | 'polostin' | 'stin'
+export type Light = 'slunce' | 'polostin' | 'stin' | 'snasi_slunce'
 export const LIGHT_LABELS: Record<Light, string> = {
   slunce: 'slunce',
   polostin: 'polostín',
   stin: 'stín',
+  snasi_slunce: 'snáší i slunce',
 }
+/** Světlo záhonu (bez „snáší i slunce“, to je jen vlastnost rostliny). */
+export const BED_LIGHTS: Light[] = ['slunce', 'polostin', 'stin']
 
 export type Moisture = 'sucha' | 'cerstva' | 'vlhka' | 'mokra'
 export const MOISTURE_LABELS: Record<Moisture, string> = {

@@ -52,7 +52,7 @@ export default function Catalog() {
       )
       .filter((p) => !types.length || types.includes(p.type))
       .filter((p) => !cats.length || cats.some((c) => p.categories?.includes(c)))
-      .filter((p) => !light.length || light.some((l) => p.light.includes(l)))
+      .filter((p) => !light.length || light.some((l) => p.light.includes(l) || (l === 'slunce' && p.light.includes('snasi_slunce'))))
       .filter((p) => !moisture.length || moisture.some((m) => p.moisture.includes(m)))
       .filter((p) => !colors.length || colors.some((c) => p.flowerColors.includes(c)))
       .filter((p) => !months.length || months.some((m) => p.bloomMonths.includes(m)))

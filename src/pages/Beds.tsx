@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { db, newId, saveBed } from '../data/db'
 import { bedSize, polygonArea, rectShape } from '../data/planner'
-import { LIGHT_LABELS, MOISTURE_LABELS, type Light, type Moisture } from '../data/types'
+import { BED_LIGHTS, LIGHT_LABELS, MOISTURE_LABELS, type Light, type Moisture } from '../data/types'
 
 export default function Beds() {
   const beds = useLiveQuery(() => db.beds.toArray(), [])
@@ -61,7 +61,7 @@ export default function Beds() {
             <label className="field">
               <span>Světlo</span>
               <select value={light} onChange={(e) => setLight(e.target.value as Light)}>
-                {(Object.keys(LIGHT_LABELS) as Light[]).map((l) => (
+                {BED_LIGHTS.map((l) => (
                   <option key={l} value={l}>{LIGHT_LABELS[l]}</option>
                 ))}
               </select>

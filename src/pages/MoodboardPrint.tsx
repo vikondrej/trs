@@ -39,7 +39,13 @@ function SunIcon({ l }: { l: Light }) {
   return (
     <svg viewBox="0 0 12 12" className="mb-sun">
       {l === 'slunce' && <circle cx="6" cy="6" r="5" fill="currentColor" />}
-      {l !== 'slunce' && <circle cx="6" cy="6" r="4.4" fill="none" stroke="currentColor" strokeWidth="1.2" />}
+      {l === 'snasi_slunce' && (
+        <>
+          <circle cx="6" cy="6" r="5" fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="1.6 1.2" />
+          <circle cx="6" cy="6" r="2.6" fill="currentColor" />
+        </>
+      )}
+      {l !== 'slunce' && l !== 'snasi_slunce' && <circle cx="6" cy="6" r="4.4" fill="none" stroke="currentColor" strokeWidth="1.2" />}
       {l === 'polostin' && <path d="M6 1a5 5 0 0 1 0 10z" fill="currentColor" />}
     </svg>
   )
@@ -67,7 +73,7 @@ function woodyDrops(p: Plant): Moisture[] {
 function Legend() {
   return (
     <div className="mb-legend">
-      <SunIcon l="slunce" /> slunce <SunIcon l="polostin" /> polostín <SunIcon l="stin" /> stín
+      <SunIcon l="slunce" /> slunce <SunIcon l="polostin" /> polostín <SunIcon l="stin" /> stín <SunIcon l="snasi_slunce" /> snáší i slunce
       <span className="mb-sep" />
       <Drops m={['sucha']} /> suchá → <Drops m={['mokra']} /> mokrá půda
     </div>

@@ -47,7 +47,8 @@ export function defaultRadius(p: Plant): number {
 
 export function fitsBed(p: Plant, b: Bed): { ok: boolean; reasons: string[] } {
   const reasons: string[] = []
-  if (p.light.length && !p.light.includes(b.light)) reasons.push('jiné světlo')
+  if (p.light.length && !p.light.includes(b.light) && !(b.light === 'slunce' && p.light.includes('snasi_slunce')))
+    reasons.push('jiné světlo')
   if (p.moisture.length && !p.moisture.includes(b.moisture)) reasons.push('jiná vlhkost')
   return { ok: reasons.length === 0, reasons }
 }
