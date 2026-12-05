@@ -21,6 +21,7 @@ import {
   type Moisture,
   type PlantType,
   type Category,
+  lc,
 } from '../data/types'
 
 export default function Catalog() {
@@ -94,7 +95,7 @@ export default function Catalog() {
           {(!types.length || types.some((t) => t === 'trvalka' || t === 'jina')) && (
             <>
               <label>Kategorie trvalek</label>
-              <Chips options={CATEGORIES} value={cats} onChange={setCats} label={(c) => `#${c}`}
+              <Chips options={CATEGORIES} value={cats} onChange={setCats} label={(c) => `#${lc(c)}`}
                     tone={categoryTone} />
             </>
           )}
@@ -104,7 +105,7 @@ export default function Catalog() {
               {WOODY_CATEGORY_GROUPS.map((g) => (
                 <div key={g.name} className="catgroup">
                   <small>{g.name}</small>
-                  <Chips options={g.items as readonly Category[]} value={cats} onChange={setCats} label={(c) => `#${c}`}
+                  <Chips options={g.items as readonly Category[]} value={cats} onChange={setCats} label={(c) => `#${lc(c)}`}
                     tone={categoryTone} />
                 </div>
               ))}
@@ -166,7 +167,7 @@ export default function Catalog() {
                 {!!p.categories?.length && (
                   <span className="tags">
                     {p.categories.map((c) => (
-                      <span key={c} className={`tag ${categoryTone(c)}`}>#{c}</span>
+                      <span key={c} className={`tag ${categoryTone(c)}`}>#{lc(c)}</span>
                     ))}
                   </span>
                 )}

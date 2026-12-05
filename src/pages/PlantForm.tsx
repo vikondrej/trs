@@ -28,6 +28,7 @@ import {
   type Suitability,
   normalizePlant,
   type TreeTraits,
+  lc,
 } from '../data/types'
 
 const empty = (): Plant => ({
@@ -214,7 +215,7 @@ export default function PlantForm() {
                     options={g.items as readonly Category[]}
                     value={p.categories ?? []}
                     onChange={(v) => set('categories', v)}
-                    label={(c) => `#${c}`}
+                    label={(c) => `#${lc(c)}`}
                     tone={categoryTone}
                   />
                 </div>
@@ -224,7 +225,7 @@ export default function PlantForm() {
                 options={CATEGORIES}
                 value={p.categories ?? []}
                 onChange={(v) => set('categories', v)}
-                label={(c) => `#${c}`}
+                label={(c) => `#${lc(c)}`}
                     tone={categoryTone}
               />
             )}
@@ -377,9 +378,9 @@ export default function PlantForm() {
             <Field label="Rychlost růstu">
               <select value={p.tree?.growthRate ?? ''} onChange={(e) => setTree('growthRate', (e.target.value || undefined) as TreeTraits['growthRate'])}>
                 <option value="">—</option>
-                <option value="pomaly">Pomalý</option>
-                <option value="stredni">Střední</option>
-                <option value="rychly">Rychlý</option>
+                <option value="pomaly">pomalý</option>
+                <option value="stredni">střední</option>
+                <option value="rychly">rychlý</option>
               </select>
             </Field>
           </div>

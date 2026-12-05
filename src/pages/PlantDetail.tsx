@@ -14,6 +14,7 @@ import {
   SUITABILITY_LABELS,
   plantName,
   type Suitability,
+  lc,
 } from '../data/types'
 
 function Row({ k, children }: { k: string; children: ReactNode }) {
@@ -58,7 +59,7 @@ export default function PlantDetail() {
           {!!p.categories?.length && (
             <p className="tags">
               {p.categories.map((c) => (
-                <span key={c} className={`tag ${categoryTone(c)}`}>#{c}</span>
+                <span key={c} className={`tag ${categoryTone(c)}`}>#{lc(c)}</span>
               ))}
             </p>
           )}

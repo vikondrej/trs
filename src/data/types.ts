@@ -4,10 +4,10 @@
 export type PlantType = 'trvalka' | 'strom' | 'ker' | 'jina'
 
 export const PLANT_TYPE_LABELS: Record<PlantType, string> = {
-  trvalka: 'Trvalka',
-  strom: 'Strom',
-  ker: 'Keř',
-  jina: 'Jiná',
+  trvalka: 'trvalka',
+  strom: 'strom',
+  ker: 'keř',
+  jina: 'jiná',
 }
 
 /** Podkategorie ve formě štítků, rostlina jich může mít víc. */
@@ -49,6 +49,9 @@ export const WOODY_CATEGORIES = WOODY_CATEGORY_GROUPS.flatMap((g) => g.items)
 
 export type Category = (typeof CATEGORIES)[number] | (typeof WOODY_CATEGORY_GROUPS)[number]['items'][number]
 
+/** Hodnoty a štítky se zobrazují malými písmeny (velké jen u popisků polí). */
+export const lc = (s: string) => s.toLocaleLowerCase('cs')
+
 /** Barva štítku kategorie (1–4), stálá pro každou kategorii. */
 export function categoryTone(c: string): string {
   const all: readonly string[] = [...CATEGORIES, ...WOODY_CATEGORIES]
@@ -78,25 +81,25 @@ export function normalizePlant(p: Plant): Plant {
 
 export type Light = 'slunce' | 'polostin' | 'stin'
 export const LIGHT_LABELS: Record<Light, string> = {
-  slunce: 'Slunce',
-  polostin: 'Polostín',
-  stin: 'Stín',
+  slunce: 'slunce',
+  polostin: 'polostín',
+  stin: 'stín',
 }
 
 export type Moisture = 'sucha' | 'cerstva' | 'vlhka' | 'mokra'
 export const MOISTURE_LABELS: Record<Moisture, string> = {
-  sucha: 'Suchá',
-  cerstva: 'Čerstvá',
-  vlhka: 'Vlhká',
-  mokra: 'Mokrá',
+  sucha: 'suchá',
+  cerstva: 'čerstvá',
+  vlhka: 'vlhká',
+  mokra: 'mokrá',
 }
 
 export type BedRole = 'strukturni' | 'doprovodna' | 'vyplnova' | 'pudokryvna'
 export const ROLE_LABELS: Record<BedRole, string> = {
-  strukturni: 'Strukturní',
-  doprovodna: 'Doprovodná',
-  vyplnova: 'Výplňová',
-  pudokryvna: 'Půdokryvná',
+  strukturni: 'strukturní',
+  doprovodna: 'doprovodná',
+  vyplnova: 'výplňová',
+  pudokryvna: 'půdokryvná',
 }
 
 export const FLOWER_COLORS = [
@@ -133,9 +136,9 @@ export const MONTHS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', '
 /** Hodnocení vhodnosti (stromy, keře). */
 export type Suitability = 'ano' | 'podminene' | 'ne'
 export const SUITABILITY_LABELS: Record<Suitability, string> = {
-  ano: 'Vhodný',
-  podminene: 'Podmíněně',
-  ne: 'Nevhodný',
+  ano: 'vhodný',
+  podminene: 'podmíněně',
+  ne: 'nevhodný',
 }
 
 export interface Photo {
