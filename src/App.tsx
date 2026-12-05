@@ -30,15 +30,15 @@ export default function App() {
         </main>
         <nav className="tabbar">
           <NavLink to="/" end>
-            <IconLibrary />
+            <span className="badge"><IconLibrary /></span>
             Knihovna
           </NavLink>
           <NavLink to="/zahony">
-            <IconPlanner />
+            <span className="badge"><IconPlanner /></span>
             Plánovač
           </NavLink>
           <NavLink to="/nastaveni">
-            <IconSettings />
+            <span className="badge"><IconSettings /></span>
             Nastavení
           </NavLink>
         </nav>
