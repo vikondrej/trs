@@ -335,7 +335,7 @@ export function treeSize(p: Plant): string | undefined {
   const w = p.tree?.widthM?.max ?? p.tree?.widthM?.min
   const ranks: number[] = []
   if (h) ranks.push(h <= 8 ? 0 : h <= 16 ? 1 : 2)
-  if (w) ranks.push(w <= 6 ? 0 : w <= 9 ? 1 : 2)
+  if (w) ranks.push(w <= 6 ? 0 : w <= 10 ? 1 : 2)
   if (!ranks.length) return undefined
   return ['malý strom', 'střední strom', 'velký strom'][Math.max(...ranks)]
 }
