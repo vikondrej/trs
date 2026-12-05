@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import Chips from '../components/Chips'
 import PhotoImg from '../components/PhotoImg'
 import { db } from '../data/db'
+import { useIsDark } from '../theme'
 import {
   COLOR_SWATCH,
   FLOWER_COLORS,
@@ -23,6 +24,7 @@ import {
 } from '../data/types'
 
 export default function Catalog() {
+  const isDark = useIsDark()
   const plants = useLiveQuery(() => db.plants.toArray(), [])
   const [q, setQ] = useState('')
   const [types, setTypes] = useState<PlantType[]>([])
@@ -60,10 +62,7 @@ export default function Catalog() {
     <div className="page">
       <header className="pagehead">
         <div className="brand">
-          <picture>
-            <source srcSet="./logo-dark.svg" media="(prefers-color-scheme: dark)" />
-            <img src="./logo-light.svg" alt="" />
-          </picture>
+          <img src={isDark ? './logo-dark.svg' : './logo-light.svg'} alt="" />
           <h1>Katalog rostlin</h1>
         </div>
         <Link className="btn primary" to="/rostlina/nova">

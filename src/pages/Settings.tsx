@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import Account from '../components/Account'
+import { getThemeMode, setThemeMode, type ThemeMode } from '../theme'
 import { exportBackup, importBackup, requestPersistence } from '../data/db'
 
 export default function Settings() {
   const [persisted, setPersisted] = useState<boolean | undefined>()
   const [usage, setUsage] = useState('')
   const [msg, setMsg] = useState('')
+  const [theme, setTheme] = useState<ThemeMode>(getThemeMode())
 
   useEffect(() => {
     navigator.storage?.persisted?.().then(setPersisted)
@@ -49,6 +51,31 @@ export default function Settings() {
       <header className="pagehead">
         <h1>Nastavení</h1>
       </header>
+
+      <section>
+        <h2>Vzhled</h2>
+        <div className="seg">
+          {(
+            [
+              ['auto', 'Automaticky'],
+              ['light', 'Světlý'],
+              ['dark', 'Tmavý'],
+            ] as const
+          ).map(([m, l]) => (
+            <button
+              key={m}
+              className={theme === m ? 'on' : ''}
+              onClick={() => {
+                setThemeMode(m)
+                setTheme(m)
+              }}
+            >
+              {l}
+            </button>
+          ))}
+        </div>
+        <p className="hint">Automaticky = podle nastavení zařízení.</p>
+      </section>
 
       <section>
         <h2>Úložiště v zařízení</h2>
