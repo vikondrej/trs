@@ -15,6 +15,9 @@ create index if not exists records_pull on public.records (user_id, server_updat
 
 alter table public.records enable row level security;
 
+-- Nové projekty Supabase nedávají tabulkám práva automaticky.
+grant select, insert, update, delete on public.records to authenticated;
+
 drop policy if exists "vlastni zaznamy" on public.records;
 create policy "vlastni zaznamy" on public.records
   for all to authenticated
