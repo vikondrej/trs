@@ -194,7 +194,18 @@ export const SOIL_TYPES = [
 ] as const
 export type SoilType = (typeof SOIL_TYPES)[number]
 
+/** Orientační délka života dřeviny. */
+export type Lifespan = 'velmi_kratke' | 'kratke' | 'stredni' | 'dlouhe' | 'velmi_dlouhe'
+export const LIFESPAN_LABELS: Record<Lifespan, string> = {
+  velmi_kratke: 'velmi krátkověké (do 50 let)',
+  kratke: 'krátkověké (50–100 let)',
+  stredni: 'středněvěké (100–200 let)',
+  dlouhe: 'dlouhověké (200–500 let)',
+  velmi_dlouhe: 'velmi dlouhověké (nad 500 let)',
+}
+
 export interface TreeTraits {
+  lifespan?: Lifespan
   heightM?: { min?: number; max?: number }
   /** Šířka koruny */
   widthM?: { min?: number; max?: number }

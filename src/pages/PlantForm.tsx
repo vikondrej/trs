@@ -33,6 +33,8 @@ import {
   WATER_LABELS,
   type Water,
   treeSize,
+  LIFESPAN_LABELS,
+  type Lifespan,
 } from '../data/types'
 
 const empty = (): Plant => ({
@@ -426,6 +428,14 @@ export default function PlantForm() {
                 <option value="pomaly">pomalý</option>
                 <option value="stredni">střední</option>
                 <option value="rychly">rychlý</option>
+              </select>
+            </Field>
+            <Field label="Životnost">
+              <select value={p.tree?.lifespan ?? ''} onChange={(e) => setTree('lifespan', (e.target.value || undefined) as Lifespan)}>
+                <option value="">—</option>
+                {(Object.keys(LIFESPAN_LABELS) as Lifespan[]).map((k) => (
+                  <option key={k} value={k}>{LIFESPAN_LABELS[k]}</option>
+                ))}
               </select>
             </Field>
           </div>

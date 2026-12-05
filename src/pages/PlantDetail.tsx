@@ -19,6 +19,7 @@ import {
   isWoodyType,
   sortCategories,
   treeSize,
+  LIFESPAN_LABELS,
 } from '../data/types'
 
 function Row({ k, children }: { k: string; children: ReactNode }) {
@@ -141,6 +142,7 @@ export default function PlantDetail() {
           <h2>Strom / keř</h2>
           <dl className="props">
             <Row k="Tvar koruny">{p.tree.crownShape}</Row>
+            <Row k="Životnost">{p.tree.lifespan && LIFESPAN_LABELS[p.tree.lifespan]}</Row>
             <Row k="Stromořadí">{suit(p.tree.suitability?.stromoradi)}</Row>
             <Row k="Ulice">{suit(p.tree.suitability?.ulice)}</Row>
             <Row k="Parky">{suit(p.tree.suitability?.parky)}</Row>
