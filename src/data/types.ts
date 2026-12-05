@@ -25,7 +25,32 @@ export const CATEGORIES = [
   'Dešťové záhony',
   'Pro opylovače',
 ] as const
-export type Category = (typeof CATEGORIES)[number]
+
+/** Kategorie pro stromy a keře, inspirované členěním treesforthee.com. */
+export const WOODY_CATEGORY_GROUPS = [
+  { name: 'Skupina', items: ['Okrasné', 'Ovocné', 'Jehličnaté', 'Stálezelené', 'Popínavé'] },
+  {
+    name: 'Použití',
+    items: ['Úzké ulice a malé prostory', 'Stromořadí a aleje', 'Parky a velké zahrady', 'Krajina', 'Živé ploty', 'Solitéry'],
+  },
+  {
+    name: 'Odolnost',
+    items: ['Snáší sucho', 'Zpevněné plochy', 'Městské prostředí', 'Tolerantní k zasolení', 'Odolné vůči větru', 'Klimastrom'],
+  },
+  { name: 'Stanoviště', items: ['Zamokřené půdy', 'Těžké jílovité půdy', 'Snáší zaplavení', 'Vápenité půdy', 'Kyselé půdy'] },
+  { name: 'Koruna', items: ['Sloupovitá', 'Kulovitá', 'Převislá'] },
+  {
+    name: 'Ozdobnost',
+    items: ['Dekorativní plody', 'Jedlé plody', 'Dekorativní borka', 'Podzimní zbarvení', 'Barevné listy'],
+  },
+  { name: 'Další', items: ['Domácí druh', 'Český kultivar', 'Pro včely', 'Nealergenní'] },
+] as const
+export const WOODY_CATEGORIES = WOODY_CATEGORY_GROUPS.flatMap((g) => g.items)
+
+export type Category = (typeof CATEGORIES)[number] | (typeof WOODY_CATEGORY_GROUPS)[number]['items'][number]
+
+export const isWoodyType = (t: PlantType) => t === 'strom' || t === 'ker'
+export const categoriesFor = (t: PlantType): readonly Category[] => (isWoodyType(t) ? WOODY_CATEGORIES : CATEGORIES)
 
 /** Převod starších typů (tráva, kapradina, cibulovina) na typ + kategorii. */
 export function normalizePlant(p: Plant): Plant {

@@ -158,3 +158,4 @@ input[type='checkbox'] { width: 22px; min-height: 22px; accent-color: var(--acce
 .warnlist { list-style: none; padding: 0; margin: 0; }
 .warnlist button { width: 100%; text-align: left; padding: 8px 4px; border: none; border-bottom: 1px solid var(--line); background: none; font: inherit; color: var(--danger); }
 .tags { color: var(--accent); font-size: 0.85rem; margin: 4px 0 0; }
+.catgroup small { display: block; color: var(--muted); font-size: 0.75rem; margin: 6px 0 4px; text-transform: uppercase; letter-spacing: 0.03em; }

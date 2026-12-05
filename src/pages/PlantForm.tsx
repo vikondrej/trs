@@ -11,6 +11,9 @@ import {
   MOISTURE_LABELS,
   MONTHS,
   CATEGORIES,
+  WOODY_CATEGORY_GROUPS,
+  categoriesFor,
+  type Category,
   PLANT_TYPE_LABELS,
   ROLE_LABELS,
   SUITABILITY_LABELS,
@@ -184,7 +187,15 @@ export default function PlantForm() {
         )}
         <div className="fields">
           <Field label="Typ">
-            <select value={p.type} onChange={(e) => set('type', e.target.value as PlantType)}>
+            <select
+              value={p.type}
+              onChange={(e) => {
+                const t = e.target.value as PlantType
+                // kategorie, které k novému typu nepatří, se odeberou
+                const allowed = categoriesFor(t)
+                setP({ ...p, type: t, categories: (p.categories ?? []).filter((c) => allowed.includes(c)) })
+              }}
+            >
               {(Object.keys(PLANT_TYPE_LABELS) as PlantType[]).map((t) => (
                 <option key={t} value={t}>
                   {PLANT_TYPE_LABELS[t]}
@@ -194,12 +205,26 @@ export default function PlantForm() {
           </Field>
           <div className="field wide">
             <span>Kategorie</span>
-            <Chips
-              options={CATEGORIES}
-              value={p.categories ?? []}
-              onChange={(v) => set('categories', v)}
-              label={(c) => `#${c}`}
-            />
+            {isWoody ? (
+              WOODY_CATEGORY_GROUPS.map((g) => (
+                <div key={g.name} className="catgroup">
+                  <small>{g.name}</small>
+                  <Chips
+                    options={g.items as readonly Category[]}
+                    value={p.categories ?? []}
+                    onChange={(v) => set('categories', v)}
+                    label={(c) => `#${c}`}
+                  />
+                </div>
+              ))
+            ) : (
+              <Chips
+                options={CATEGORIES}
+                value={p.categories ?? []}
+                onChange={(v) => set('categories', v)}
+                label={(c) => `#${c}`}
+              />
+            )}
           </div>
           <Field label="Rod *">
             <input value={p.genus} onChange={(e) => set('genus', e.target.value)} placeholder="Salvia" />

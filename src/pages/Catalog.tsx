@@ -11,6 +11,7 @@ import {
   MOISTURE_LABELS,
   MONTHS,
   CATEGORIES,
+  WOODY_CATEGORY_GROUPS,
   PLANT_TYPE_LABELS,
   plantName,
   type FlowerColor,
@@ -84,8 +85,23 @@ export default function Catalog() {
             onChange={setTypes}
             label={(o) => PLANT_TYPE_LABELS[o]}
           />
-          <label>Kategorie</label>
-          <Chips options={CATEGORIES} value={cats} onChange={setCats} label={(c) => `#${c}`} />
+          {(!types.length || types.some((t) => t === 'trvalka' || t === 'jina')) && (
+            <>
+              <label>Kategorie trvalek</label>
+              <Chips options={CATEGORIES} value={cats} onChange={setCats} label={(c) => `#${c}`} />
+            </>
+          )}
+          {(!types.length || types.some((t) => t === 'strom' || t === 'ker')) && (
+            <>
+              <label>Kategorie stromů a keřů</label>
+              {WOODY_CATEGORY_GROUPS.map((g) => (
+                <div key={g.name} className="catgroup">
+                  <small>{g.name}</small>
+                  <Chips options={g.items as readonly Category[]} value={cats} onChange={setCats} label={(c) => `#${c}`} />
+                </div>
+              ))}
+            </>
+          )}
           <label>Světlo</label>
           <Chips
             options={Object.keys(LIGHT_LABELS) as Light[]}
