@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import Chips from '../components/Chips'
 import PhotoImg from '../components/PhotoImg'
 import { db } from '../data/db'
+import { heightText } from '../moodboard/data'
 import { useIsDark } from '../theme'
 import {
   COLOR_SWATCH,
@@ -153,11 +154,11 @@ export default function Catalog() {
         </p>
       )}
 
-      <div className="grid">
+      <div className="grid plantgrid">
         {list.map((p) => {
           const ph = p.photos[0]
           return (
-            <Link key={p.id} to={`/rostlina/${p.id}`} className="card">
+            <Link key={p.id} to={`/rostlina/${p.id}`} className="card tile">
               <div className="thumb">
                 {ph ? <PhotoImg photo={ph} /> : <span>🌱</span>}
               </div>
@@ -166,9 +167,12 @@ export default function Catalog() {
                 {p.czechName && <span className="cz">{p.czechName}</span>}
                 {!!p.categories?.length && (
                   <span className="tags">
-                    {p.categories.map((c) => (
+                    {p.categories.slice(0, 4).map((c) => (
                       <span key={c} className={`tag ${categoryTone(c)}`}>#{lc(c)}</span>
                     ))}
+                    {p.categories.length > 4 && (
+                      <span className="tag more" title={p.categories.slice(4).map((c) => `#${lc(c)}`).join(' ')}>…</span>
+                    )}
                   </span>
                 )}
                 <span className="meta">
@@ -176,8 +180,8 @@ export default function Catalog() {
                     <i key={c} className="swatch" style={{ background: COLOR_SWATCH[c] }} />
                   ))}
                   {p.bloomMonths.length > 0 &&
-                    ` ${MONTHS[Math.min(...p.bloomMonths) - 1]}–${MONTHS[Math.max(...p.bloomMonths) - 1]}`}
-                  {p.heightCm?.max && ` · ${p.heightCm.max} cm`}
+                    ` ${[...new Set([Math.min(...p.bloomMonths), Math.max(...p.bloomMonths)])].map((m) => MONTHS[m - 1]).join('–')}`}
+                  {heightText(p) && ` · ${heightText(p)}`}
                 </span>
               </div>
             </Link>
