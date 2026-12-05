@@ -1,23 +1,40 @@
 // Datový model podle návrhu. Všechny záznamy mají id (UUID) a updatedAt,
 // aby šla doplnit synchronizace přes Supabase.
 
-export type PlantType =
-  | 'trvalka'
-  | 'trava'
-  | 'kapradina'
-  | 'cibulovina'
-  | 'ker'
-  | 'strom'
-  | 'jina'
+export type PlantType = 'trvalka' | 'strom' | 'ker' | 'jina'
 
 export const PLANT_TYPE_LABELS: Record<PlantType, string> = {
   trvalka: 'Trvalka',
-  trava: 'Okrasná tráva',
-  kapradina: 'Kapradina',
-  cibulovina: 'Cibulovina',
-  ker: 'Keř',
   strom: 'Strom',
+  ker: 'Keř',
   jina: 'Jiná',
+}
+
+/** Podkategorie ve formě štítků, rostlina jich může mít víc. */
+export const CATEGORIES = [
+  'Okrasné trávy',
+  'Kapradiny',
+  'Cibuloviny',
+  'Letničky a dvouletky',
+  'Hajničky',
+] as const
+export type Category = (typeof CATEGORIES)[number]
+
+/** Převod starších typů (tráva, kapradina, cibulovina) na typ + kategorii. */
+export function normalizePlant(p: Plant): Plant {
+  const legacy: Record<string, Category> = {
+    trava: 'Okrasné trávy',
+    kapradina: 'Kapradiny',
+    cibulovina: 'Cibuloviny',
+  }
+  const cat = legacy[p.type as string]
+  const categories = p.categories ?? []
+  if (!cat) return p.categories ? p : { ...p, categories }
+  return {
+    ...p,
+    type: 'trvalka',
+    categories: categories.includes(cat) ? categories : [...categories, cat],
+  }
 }
 
 export type Light = 'slunce' | 'polostin' | 'stin'
@@ -135,6 +152,7 @@ export interface Plant {
   deleted?: boolean
 
   type: PlantType
+  categories?: Category[]
   genus: string
   species?: string
   cultivar?: string

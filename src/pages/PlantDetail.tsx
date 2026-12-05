@@ -52,8 +52,11 @@ export default function PlantDetail() {
         <div>
           <h1 className="sci">{plantName(p)}</h1>
           <p className="sub">
-            {p.czechName} {p.family && `· ${p.family}`} · {PLANT_TYPE_LABELS[p.type]}
+            {p.czechName} {p.family && `· ${p.family}`} · {PLANT_TYPE_LABELS[p.type] ?? p.type}
           </p>
+          {!!p.categories?.length && (
+            <p className="tags">{p.categories.map((c) => `#${c}`).join(' ')}</p>
+          )}
         </div>
         <div>
           <Link className="btn" to={`/rostlina/${p.id}/upravit`}>

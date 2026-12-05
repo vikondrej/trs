@@ -1,7 +1,7 @@
 // Synchronizace přes Supabase: offline-first, poslední změna vyhrává.
 import { createClient, type Session } from '@supabase/supabase-js'
 import { db, onLocalChange } from './db'
-import type { Bed, Photo, Plant, Planting } from './types'
+import { normalizePlant, type Bed, type Photo, type Plant, type Planting } from './types'
 
 // Veřejné údaje projektu (publishable key je určený pro klienta; data chrání RLS).
 const SUPABASE_URL = 'https://ekdgudafcryrqtaohdjd.supabase.co'
@@ -114,7 +114,10 @@ async function pull() {
       const table = tables[r.kind]
       const local = (await table.get(r.id)) as Row | undefined
       if (!local || local.updatedAt < r.updated_at) {
-        const row = r.kind === 'plant' ? await attachBlobs(r.data as Plant, local as Plant | undefined) : r.data
+        const row =
+          r.kind === 'plant'
+            ? normalizePlant(await attachBlobs(r.data as Plant, local as Plant | undefined))
+            : r.data
         await (table as typeof db.plants).put(row as Plant)
       }
       since = r.server_updated

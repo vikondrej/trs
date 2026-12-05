@@ -10,6 +10,7 @@ import {
   LIGHT_LABELS,
   MOISTURE_LABELS,
   MONTHS,
+  CATEGORIES,
   PLANT_TYPE_LABELS,
   ROLE_LABELS,
   SUITABILITY_LABELS,
@@ -21,6 +22,7 @@ import {
   type Plant,
   type PlantType,
   type Suitability,
+  normalizePlant,
   type TreeTraits,
 } from '../data/types'
 
@@ -28,6 +30,7 @@ const empty = (): Plant => ({
   id: newId(),
   updatedAt: Date.now(),
   type: 'trvalka',
+  categories: [],
   genus: '',
   flowerColors: [],
   bloomMonths: [],
@@ -68,7 +71,7 @@ export default function PlantForm() {
   const [p, setP] = useState<Plant | null>(id ? null : empty())
 
   useEffect(() => {
-    if (id) db.plants.get(id).then((x) => setP(x ?? empty()))
+    if (id) db.plants.get(id).then((x) => setP(x ? normalizePlant(x) : empty()))
   }, [id])
 
   // dohledání názvu
@@ -189,6 +192,15 @@ export default function PlantForm() {
               ))}
             </select>
           </Field>
+          <div className="field wide">
+            <span>Kategorie</span>
+            <Chips
+              options={CATEGORIES}
+              value={p.categories ?? []}
+              onChange={(v) => set('categories', v)}
+              label={(c) => `#${c}`}
+            />
+          </div>
           <Field label="Rod *">
             <input value={p.genus} onChange={(e) => set('genus', e.target.value)} placeholder="Salvia" />
           </Field>

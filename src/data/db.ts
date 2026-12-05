@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
-import type { Bed, Plant, Planting } from './types'
+import { normalizePlant, type Bed, type Plant, type Planting } from './types'
 
 export const db = new Dexie('trvalky') as Dexie & {
   plants: EntityTable<Plant, 'id'>
@@ -16,6 +16,21 @@ db.version(1).stores({
 db.version(2).stores({
   meta: 'key',
 })
+// v3: typy tráva/kapradina/cibulovina → trvalka + kategorie
+db.version(3)
+  .stores({})
+  .upgrade(async (tx) => {
+    const now = Date.now()
+    await tx
+      .table('plants')
+      .toCollection()
+      .modify((p: Plant) => {
+        const n = normalizePlant(p)
+        if (n.type !== p.type || (n.categories?.length ?? 0) !== (p.categories?.length ?? 0)) {
+          Object.assign(p, n, { updatedAt: now })
+        }
+      })
+  })
 
 type Listener = () => void
 const changeListeners = new Set<Listener>()
@@ -123,7 +138,8 @@ export async function importBackup(file: File): Promise<number> {
       [db.beds, data.beds],
       [db.plantings, data.plantings],
     ] as const) {
-      for (const row of rows as { id: string; updatedAt: number }[]) {
+      for (let row of rows as { id: string; updatedAt: number }[]) {
+        if (table === db.plants) row = normalizePlant(row as Plant)
         const cur = await (table as Dexie.Table<{ id: string; updatedAt: number }, string>).get(row.id)
         if (!cur || cur.updatedAt < row.updatedAt) {
           await (table as Dexie.Table<{ id: string; updatedAt: number }, string>).put(row)

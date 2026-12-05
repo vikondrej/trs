@@ -10,18 +10,21 @@ import {
   LIGHT_LABELS,
   MOISTURE_LABELS,
   MONTHS,
+  CATEGORIES,
   PLANT_TYPE_LABELS,
   plantName,
   type FlowerColor,
   type Light,
   type Moisture,
   type PlantType,
+  type Category,
 } from '../data/types'
 
 export default function Catalog() {
   const plants = useLiveQuery(() => db.plants.toArray(), [])
   const [q, setQ] = useState('')
   const [types, setTypes] = useState<PlantType[]>([])
+  const [cats, setCats] = useState<Category[]>([])
   const [light, setLight] = useState<Light[]>([])
   const [moisture, setMoisture] = useState<Moisture[]>([])
   const [colors, setColors] = useState<FlowerColor[]>([])
@@ -40,15 +43,16 @@ export default function Catalog() {
             .some((s) => s!.toLowerCase().includes(needle)),
       )
       .filter((p) => !types.length || types.includes(p.type))
+      .filter((p) => !cats.length || cats.some((c) => p.categories?.includes(c)))
       .filter((p) => !light.length || light.some((l) => p.light.includes(l)))
       .filter((p) => !moisture.length || moisture.some((m) => p.moisture.includes(m)))
       .filter((p) => !colors.length || colors.some((c) => p.flowerColors.includes(c)))
       .filter((p) => !months.length || months.some((m) => p.bloomMonths.includes(m)))
       .sort((a, b) => plantName(a).localeCompare(plantName(b), 'cs'))
-  }, [plants, q, types, light, moisture, colors, months])
+  }, [plants, q, types, cats, light, moisture, colors, months])
 
   const activeFilters =
-    types.length + light.length + moisture.length + colors.length + months.length
+    types.length + cats.length + light.length + moisture.length + colors.length + months.length
 
   return (
     <div className="page">
@@ -80,6 +84,8 @@ export default function Catalog() {
             onChange={setTypes}
             label={(o) => PLANT_TYPE_LABELS[o]}
           />
+          <label>Kategorie</label>
+          <Chips options={CATEGORIES} value={cats} onChange={setCats} label={(c) => `#${c}`} />
           <label>Světlo</label>
           <Chips
             options={Object.keys(LIGHT_LABELS) as Light[]}
@@ -107,7 +113,7 @@ export default function Catalog() {
             <button
               className="btn link"
               onClick={() => {
-                setTypes([]); setLight([]); setMoisture([]); setColors([]); setMonths([])
+                setTypes([]); setCats([]); setLight([]); setMoisture([]); setColors([]); setMonths([])
               }}
             >
               Zrušit filtry
@@ -133,6 +139,7 @@ export default function Catalog() {
               <div className="cardbody">
                 <strong className="sci">{plantName(p)}</strong>
                 {p.czechName && <span className="cz">{p.czechName}</span>}
+                {!!p.categories?.length && <span className="tags">{p.categories.map((c) => `#${c}`).join(' ')}</span>}
                 <span className="meta">
                   {p.flowerColors.slice(0, 4).map((c) => (
                     <i key={c} className="swatch" style={{ background: COLOR_SWATCH[c] }} />
