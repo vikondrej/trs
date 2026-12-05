@@ -86,10 +86,10 @@ h2 { font-size: 1.1rem; margin: 1.5rem 0 0.6rem; }
   text-decoration: none; color: var(--muted); font-size: 0.8rem; border-radius: 10px;
 }
 .tabbar a { gap: 4px; }
-.tabbar a svg { width: 24px; height: 24px; }
+.tabbar a svg { width: 27px; height: 27px; }
 .tabbar a.active { color: var(--ink); font-weight: 600; }
-.tabbar .badge { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--muted); transition: background 0.15s; }
-.tabbar a.active .badge { background: var(--lime); color: var(--lime-ink); }
+.tabbar .badge { --badge-bg: var(--accent-soft); width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--badge-bg); color: var(--muted); transition: background 0.15s; }
+.tabbar a.active .badge { --badge-bg: var(--lime); color: var(--lime-ink); }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px;

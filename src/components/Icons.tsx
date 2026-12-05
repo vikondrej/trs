@@ -1,42 +1,37 @@
-// Minimalistické ikony spodní lišty (čárové, barva podle textu).
-const base = {
-  width: 26,
-  height: 26,
-  viewBox: '0 0 24 24',
-  fill: 'none',
-  stroke: 'currentColor',
-  strokeWidth: 1.7,
-  strokeLinecap: 'round' as const,
-  strokeLinejoin: 'round' as const,
-  'aria-hidden': true,
-}
+// Ikony spodní lišty (plné tvary, barva podle textu).
+const base = { width: 24, height: 24, viewBox: '0 0 24 24', 'aria-hidden': true }
 
-/** Knihovna: geometrická květina ze čtyř kruhů, jako logo. */
+/** Knihovna: plná květina ze čtyř kruhů se světlým středem. */
 export const IconLibrary = () => (
   <svg {...base}>
-    <circle cx="12" cy="7.5" r="4" />
-    <circle cx="16.5" cy="12" r="4" />
-    <circle cx="12" cy="16.5" r="4" />
-    <circle cx="7.5" cy="12" r="4" />
-    <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" />
+    <g fill="currentColor">
+      <circle cx="12" cy="6.8" r="4.2" />
+      <circle cx="17.2" cy="12" r="4.2" />
+      <circle cx="12" cy="17.2" r="4.2" />
+      <circle cx="6.8" cy="12" r="4.2" />
+    </g>
+    <circle cx="12" cy="12" r="2" fill="var(--badge-bg)" />
   </svg>
 )
 
-/** Plánovač: záhon s rozmístěnými skupinami rostlin. */
+/** Plánovač: tři plné kruhy různé velikosti (skupiny rostlin). */
 export const IconPlanner = () => (
   <svg {...base}>
-    <rect x="3" y="5" width="18" height="14" rx="2.5" />
-    <circle cx="8.5" cy="10" r="2.5" />
-    <circle cx="15" cy="9.5" r="1.8" />
-    <circle cx="13" cy="14.8" r="2.2" />
+    <g fill="currentColor">
+      <circle cx="8" cy="13.5" r="3.6" />
+      <circle cx="15.8" cy="8" r="2.4" />
+      <circle cx="16.2" cy="16.2" r="2.9" />
+    </g>
   </svg>
 )
 
-/** Nastavení: dva posuvníky. */
+/** Nastavení: tři tečky. */
 export const IconSettings = () => (
   <svg {...base}>
-    <path d="M4 8h2.7M11.3 8H20M4 16h8.7M17.3 16H20" />
-    <circle cx="9" cy="8" r="2.3" />
-    <circle cx="15" cy="16" r="2.3" />
+    <g fill="currentColor">
+      <circle cx="5.5" cy="12" r="2.2" />
+      <circle cx="12" cy="12" r="2.2" />
+      <circle cx="18.5" cy="12" r="2.2" />
+    </g>
   </svg>
 )
