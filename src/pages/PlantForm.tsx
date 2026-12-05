@@ -176,16 +176,6 @@ export default function PlantForm() {
           <button type="button" className="btn" onClick={findNames} disabled={busy === 'names'}>
             {busy === 'names' ? 'Hledám…' : 'Dohledat'}
           </button>
-          {(p.genus || nameQ) && (
-            <a
-              className="btn"
-              target="_blank"
-              rel="noreferrer"
-              href={`https://www.lorberg.com/de-de/suche?key=${encodeURIComponent(p.genus ? [p.genus, p.species].filter(Boolean).join(' ') : nameQ)}`}
-            >
-              Lorberg ↗
-            </a>
-          )}
         </div>
         {hits && (
           <ul className="hits">
