@@ -1,13 +1,15 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { db, newId, saveBed } from '../data/db'
+import { db, newId, saveBed, saveMoodboard } from '../data/db'
+import { druhu } from '../moodboard/data'
 import { bedSize, polygonArea, rectShape } from '../data/planner'
 import { LIGHT_LABELS, MOISTURE_LABELS, type Light, type Moisture } from '../data/types'
 
 export default function Beds() {
   const beds = useLiveQuery(() => db.beds.toArray(), [])
   const plantings = useLiveQuery(() => db.plantings.toArray(), [])
+  const moodboards = useLiveQuery(() => db.moodboards.toArray(), [])
   const nav = useNavigate()
   const [creating, setCreating] = useState(false)
   const [name, setName] = useState('')
@@ -29,6 +31,13 @@ export default function Beds() {
     })
     nav(`/zahony/${id}`)
   }
+
+  async function createMoodboard() {
+    const id = newId()
+    await saveMoodboard({ id, updatedAt: Date.now(), name: 'Nový moodboard', plantIds: [] })
+    nav(`/moodboardy/${id}`)
+  }
+  const mbs = (moodboards ?? []).filter((m) => !m.deleted).sort((a, b) => b.updatedAt - a.updatedAt)
 
   const list = (beds ?? []).filter((b) => !b.deleted).sort((a, b) => b.updatedAt - a.updatedAt)
 
@@ -102,6 +111,24 @@ export default function Beds() {
             </Link>
           )
         })}
+      </div>
+
+      <header className="pagehead mbhead">
+        <h2>Moodboardy</h2>
+        <button className="btn" onClick={createMoodboard}>+ Nový moodboard</button>
+      </header>
+      {moodboards && mbs.length === 0 && (
+        <p className="meta">Výběr rostlin k exportu na A3: fotky a paleta kvetení.</p>
+      )}
+      <div className="grid">
+        {mbs.map((m) => (
+          <Link key={m.id} to={`/moodboardy/${m.id}`} className="card">
+            <div className="cardbody">
+              <strong>{m.name}</strong>
+              <span className="meta">{[m.subtitle, druhu(m.plantIds.length)].filter(Boolean).join(' · ')}</span>
+            </div>
+          </Link>
+        ))}
       </div>
     </div>
   )

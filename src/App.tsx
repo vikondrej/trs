@@ -7,6 +7,8 @@ import PlantForm from './pages/PlantForm'
 import Beds from './pages/Beds'
 import BedEditor from './pages/BedEditor'
 import Settings from './pages/Settings'
+import MoodboardEditor from './pages/MoodboardEditor'
+import MoodboardPrint from './pages/MoodboardPrint'
 import { IconLibrary, IconPlanner, IconSettings } from './components/Icons'
 
 export default function App() {
@@ -25,6 +27,8 @@ export default function App() {
             <Route path="/rostlina/:id/upravit" element={<PlantForm />} />
             <Route path="/zahony" element={<Beds />} />
             <Route path="/zahony/:id" element={<BedEditor />} />
+            <Route path="/moodboardy/:id" element={<MoodboardEditor />} />
+            <Route path="/moodboardy/:id/tisk" element={<MoodboardPrint />} />
             <Route path="/nastaveni" element={<Settings />} />
           </Routes>
         </main>

@@ -263,6 +263,17 @@ export interface Planting {
   count: number
 }
 
+/** Výběr rostlin pro moodboard (export na A3). */
+export interface Moodboard {
+  id: string
+  updatedAt: number
+  deleted?: boolean
+  name: string
+  /** Podtitulek do hlavičky, např. zahrada nebo klient */
+  subtitle?: string
+  plantIds: string[]
+}
+
 export function plantName(p: Plant): string {
   const sci = [p.genus, p.species].filter(Boolean).join(' ')
   return p.cultivar ? `${sci} '${p.cultivar}'` : sci

@@ -3,7 +3,7 @@
 create table if not exists public.records (
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   id uuid not null,
-  kind text not null check (kind in ('plant', 'bed', 'planting')),
+  kind text not null check (kind in ('plant', 'bed', 'planting', 'moodboard')),
   data jsonb not null,
   updated_at bigint not null,          -- čas změny v zařízení (ms)
   deleted boolean not null default false,
@@ -55,3 +55,8 @@ create policy "vlastni fotky" on storage.objects
   for all to authenticated
   using (bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text)
   with check (bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- Úprava pro moodboardy (pro databáze založené dřív):
+alter table public.records drop constraint if exists records_kind_check;
+alter table public.records add constraint records_kind_check
+  check (kind in ('plant', 'bed', 'planting', 'moodboard'));

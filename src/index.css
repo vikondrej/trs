@@ -236,3 +236,78 @@ input[type='checkbox'] { width: 22px; min-height: 22px; accent-color: var(--gree
 .seg { display: inline-flex; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 3px; gap: 3px; }
 .seg button { min-height: 40px; padding: 0 16px; border: none; border-radius: 9px; background: none; font: inherit; color: var(--ink); }
 .seg button.on { background: var(--accent); color: var(--accent-ink); }
+
+/* ---------- Moodboard: editor ---------- */
+.mbhead { margin-top: 40px; }
+.mbhead h2 { margin: 0; font-size: 1.3rem; }
+.mbpick .row { flex-wrap: nowrap; }
+.mbpick .search { flex: 1; }
+.mblist { list-style: none; margin: 8px 0 0; padding: 0; max-height: 50vh; overflow: auto; }
+.mblist li { border-bottom: 1px solid var(--line); }
+.mblist label { display: flex; gap: 10px; align-items: center; padding: 9px 2px; cursor: pointer; }
+.mblist input { width: 20px; height: 20px; accent-color: var(--green); }
+.mblist small { color: var(--muted); margin-left: 4px; }
+.mbgroup h2 { font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 24px 0 10px; }
+.mbgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+.mbitem { position: relative; }
+.mbthumb { aspect-ratio: 1; background: var(--line); border-radius: 12px; overflow: hidden; }
+.mbthumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mbname { font-size: 0.82rem; margin-top: 6px; display: flex; flex-direction: column; line-height: 1.25; }
+.mbname i { font-weight: 600; }
+.mbname small { color: var(--muted); }
+.mbremove { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 50%; border: none; background: rgba(0,0,0,.55); color: #fff; font-size: 18px; line-height: 1; cursor: pointer; }
+
+/* ---------- Moodboard: A3 listy ---------- */
+.mb-print { padding: calc(16px + env(safe-area-inset-top)) 16px 24px; }
+.mb-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 1100px; margin: 0 auto 16px; }
+.mb-sheets { max-width: 1587px; margin: 0 auto; }
+.mb-sheets > .mb-sheet { zoom: var(--mbzoom, 1); margin: 0 auto 24px; box-shadow: 0 2px 16px rgba(0,0,0,.18); }
+.mb-sheet {
+  width: 420mm; height: 297mm; padding: 22mm 12mm 12mm; box-sizing: border-box; overflow: hidden;
+  background: #fff; color: #0e1a14; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.mb-sheet * { box-sizing: border-box; }
+.mb-head { display: flex; justify-content: space-between; align-items: flex-start; height: 22mm; }
+.mb-head h1 { font-size: 9mm; font-weight: 700; letter-spacing: -0.02em; margin: 0; line-height: 1.1; text-transform: none; }
+.mb-meta { font-size: 3.4mm; color: #6c746e; text-align: right; line-height: 1.35; padding-top: 2mm; }
+.mb-legend { margin-top: 1.5mm; font-size: 2.8mm; display: flex; align-items: center; gap: 1mm; justify-content: flex-end; }
+.mb-sep { width: 3mm; }
+.mb-sun { width: 3.4mm; height: 3.4mm; color: #0e1a14; vertical-align: middle; flex: none; }
+.mb-drops { display: inline-flex; gap: 0.6mm; vertical-align: middle; }
+.mb-drops i { width: 1.8mm; height: 2.6mm; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: #dfe4e8; }
+.mb-drops i.on { background: #3a7bd5; }
+
+.mb-images { display: grid; grid-template-columns: repeat(6, 61.8mm); grid-template-rows: repeat(3, 77mm); column-gap: 5mm; row-gap: 5mm; height: 241mm; justify-content: space-between; align-content: start; }
+.mb-images figure { margin: 0; width: 61.8mm; }
+.mb-sq { width: 61.8mm; height: 61.8mm; background: #eef0ec; overflow: hidden; }
+.mb-sq.outline, .mb-bar.outline { box-shadow: inset 0 0 0 0.3mm #c9cdc5; }
+.mb-sq img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mb-images figcaption { margin-top: 2mm; font-size: 3.175mm; line-height: 1.25; display: flex; flex-direction: column; }
+.mb-images figcaption i { font-weight: 600; }
+.mb-images figcaption span { color: #6c746e; }
+
+.mb-pal { font-size: 3.175mm; }
+.mb-row { display: grid; grid-template-columns: 120mm 1fr 30mm 30mm; align-items: center; height: 7.2mm; border-bottom: 0.15mm solid #e3e5e0; }
+.mb-th { height: 10mm; align-items: end; padding-bottom: 1.5mm; font-size: 2.7mm; color: #6c746e; border-bottom: 0.3mm solid #0e1a14; }
+.mb-row .c { text-align: center; }
+.mb-n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 3mm; }
+.mb-n i { font-weight: 600; }
+.mb-n span { color: #6c746e; }
+.mb-months { display: grid; grid-template-columns: repeat(12, 1fr); height: 100%; align-items: center; }
+.mb-th .mb-months div { text-align: center; }
+.mb-track { background: repeating-linear-gradient(90deg, transparent 0 calc(100% / 12 - 0.15mm), #eceee9 calc(100% / 12 - 0.15mm) calc(100% / 12)); }
+.mb-bar { height: 3.6mm; border-radius: 3mm; box-shadow: inset 0 0 0 0.15mm rgba(0,0,0,.08); }
+.mb-site { display: flex; align-items: center; gap: 1mm; padding-left: 2mm; }
+
+@page { size: 420mm 297mm; margin: 0; }
+@media print {
+  html.printing-moodboard, html.printing-moodboard body { background: #fff !important; margin: 0; }
+  html.printing-moodboard .tabbar,
+  html.printing-moodboard .mb-toolbar,
+  html.printing-moodboard .app::before { display: none !important; }
+  html.printing-moodboard .app { padding: 0 !important; }
+  html.printing-moodboard .mb-print { padding: 0; }
+  html.printing-moodboard .mb-sheets { max-width: none; }
+  html.printing-moodboard .mb-sheets > .mb-sheet { zoom: 1; margin: 0; box-shadow: none; break-after: page; }
+}

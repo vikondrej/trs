@@ -1,11 +1,12 @@
 import Dexie, { type EntityTable } from 'dexie'
-import { normalizePlant, type Bed, type Plant, type Planting } from './types'
+import { normalizePlant, type Bed, type Moodboard, type Plant, type Planting } from './types'
 
 export const db = new Dexie('trvalky') as Dexie & {
   plants: EntityTable<Plant, 'id'>
   beds: EntityTable<Bed, 'id'>
   plantings: EntityTable<Planting, 'id'>
   meta: EntityTable<{ key: string; value: unknown }, 'key'>
+  moodboards: EntityTable<Moodboard, 'id'>
 }
 
 db.version(1).stores({
@@ -31,6 +32,10 @@ db.version(3)
         }
       })
   })
+
+db.version(4).stores({
+  moodboards: 'id, updatedAt',
+})
 
 type Listener = () => void
 const changeListeners = new Set<Listener>()
@@ -78,6 +83,16 @@ export async function deletePlant(id: string) {
   notify()
 }
 
+export async function saveMoodboard(m: Moodboard) {
+  await db.moodboards.put({ ...m, updatedAt: Date.now() })
+  notify()
+}
+
+export async function deleteMoodboard(id: string) {
+  await db.moodboards.update(id, { deleted: true, updatedAt: Date.now() })
+  notify()
+}
+
 /** Požádá prohlížeč o trvalé úložiště (Safari ho ochotněji dává aplikacím na ploše). */
 export async function requestPersistence(): Promise<boolean | undefined> {
   if (!navigator.storage?.persist) return undefined
@@ -92,6 +107,7 @@ interface Backup {
   plants: Plant[]
   beds: Bed[]
   plantings: Planting[]
+  moodboards?: Moodboard[]
 }
 
 async function blobToDataUrl(b: Blob): Promise<string> {
@@ -123,6 +139,7 @@ export async function exportBackup(): Promise<Blob> {
     plants: serial,
     beds: await db.beds.toArray(),
     plantings: await db.plantings.toArray(),
+    moodboards: await db.moodboards.toArray(),
   }
   return new Blob([JSON.stringify(data)], { type: 'application/json' })
 }
@@ -132,11 +149,12 @@ export async function importBackup(file: File): Promise<number> {
   const data = JSON.parse(await file.text()) as Backup
   if (data.app !== 'trvalky') throw new Error('Soubor není záloha aplikace Trvalky.')
   let n = 0
-  await db.transaction('rw', db.plants, db.beds, db.plantings, async () => {
+  await db.transaction('rw', [db.plants, db.beds, db.plantings, db.moodboards], async () => {
     for (const [table, rows] of [
       [db.plants, data.plants],
       [db.beds, data.beds],
       [db.plantings, data.plantings],
+      [db.moodboards, data.moodboards ?? []],
     ] as const) {
       for (let row of rows as { id: string; updatedAt: number }[]) {
         if (table === db.plants) row = normalizePlant(row as Plant)

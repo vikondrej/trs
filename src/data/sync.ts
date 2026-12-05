@@ -1,7 +1,7 @@
 // Synchronizace přes Supabase: offline-first, poslední změna vyhrává.
 import { createClient, type Session } from '@supabase/supabase-js'
 import { db, onLocalChange } from './db'
-import { normalizePlant, type Bed, type Photo, type Plant, type Planting } from './types'
+import { normalizePlant, type Bed, type Moodboard, type Photo, type Plant, type Planting } from './types'
 
 // Veřejné údaje projektu (publishable key je určený pro klienta; data chrání RLS).
 const SUPABASE_URL = 'https://ekdgudafcryrqtaohdjd.supabase.co'
@@ -11,9 +11,12 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true },
 })
 
-type Kind = 'plant' | 'bed' | 'planting'
-type Row = Plant | Bed | Planting
-const tables = { plant: db.plants, bed: db.beds, planting: db.plantings } as const
+type Kind = 'plant' | 'bed' | 'planting' | 'moodboard'
+type Row = Plant | Bed | Planting | Moodboard
+const tables = { plant: db.plants, bed: db.beds, planting: db.plantings, moodboard: db.moodboards } as const
+/** Druhy přidané později: mají vlastní značku odeslání a chyba (např. starší schéma
+ *  v Supabase) nezastaví synchronizaci ostatních dat. */
+const LATER_KINDS: Kind[] = ['moodboard']
 
 export type SyncState =
   | { status: 'off' }
@@ -79,12 +82,20 @@ async function attachBlobs(remote: Plant, local?: Plant): Promise<Plant> {
 
 // ---------- push / pull ----------
 
+async function pushRpc(rows: unknown[]) {
+  for (let i = 0; i < rows.length; i += 200) {
+    const { error } = await supabase.rpc('push_records', { rows: rows.slice(i, i + 200) })
+    if (error) throw error
+  }
+}
+
 async function push(uid: string) {
   const since = await getMeta<number>('pushedUpTo', 0)
   let maxSeen = since
   const rows: { id: string; kind: Kind; data: unknown; updated_at: number; deleted: boolean }[] = []
 
   for (const kind of Object.keys(tables) as Kind[]) {
+    if (LATER_KINDS.includes(kind)) continue
     const changed = (await tables[kind].where('updatedAt').above(since).toArray()) as Row[]
     for (let r of changed) {
       if (kind === 'plant') r = stripBlobs(await uploadPhotos(uid, r as Plant))
@@ -92,11 +103,21 @@ async function push(uid: string) {
       maxSeen = Math.max(maxSeen, r.updatedAt)
     }
   }
-  for (let i = 0; i < rows.length; i += 200) {
-    const { error } = await supabase.rpc('push_records', { rows: rows.slice(i, i + 200) })
-    if (error) throw error
-  }
+  await pushRpc(rows)
   await setMeta('pushedUpTo', maxSeen)
+
+  for (const kind of LATER_KINDS) {
+    const key = `pushedUpTo:${kind}`
+    const since2 = await getMeta<number>(key, 0)
+    const changed = (await tables[kind].where('updatedAt').above(since2).toArray()) as Row[]
+    if (!changed.length) continue
+    try {
+      await pushRpc(changed.map((r) => ({ id: r.id, kind, data: r, updated_at: r.updatedAt, deleted: !!r.deleted })))
+      await setMeta(key, Math.max(since2, ...changed.map((r) => r.updatedAt)))
+    } catch (e) {
+      console.warn(`Synchronizace ${kind} selhala (chybí úprava schématu?)`, e)
+    }
+  }
 }
 
 async function pull() {
@@ -112,6 +133,10 @@ async function pull() {
     if (!data?.length) break
     for (const r of data as { id: string; kind: Kind; data: Row; updated_at: number; server_updated: string }[]) {
       const table = tables[r.kind]
+      if (!table) {
+        since = r.server_updated
+        continue
+      }
       const local = (await table.get(r.id)) as Row | undefined
       if (!local || local.updatedAt < r.updated_at) {
         const row =
