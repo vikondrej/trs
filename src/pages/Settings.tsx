@@ -87,6 +87,16 @@ export default function Settings() {
       </section>
 
       <section>
+        <h2>Verze aplikace</h2>
+        <p className="hint">
+          Sestaveno {new Date(__BUILD_TIME__).toLocaleString('cs')}. Nová verze se stáhne sama při otevření aplikace.
+        </p>
+        <button className="btn" onClick={() => location.reload()}>
+          Načíst znovu
+        </button>
+      </section>
+
+      <section>
         <h2>Zdroje a licence</h2>
         <p className="hint">
           Názvy z Wikidata (CC0). Fotky z Wikimedia Commons a iNaturalist pod licencemi uvedenými u každé fotky.
