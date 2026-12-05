@@ -17,6 +17,13 @@ export const CATEGORIES = [
   'Cibuloviny',
   'Letničky a dvouletky',
   'Hajničky',
+  'Půdopokryvné rostliny',
+  'Skalničky',
+  'Mokřadní rostliny',
+  'Suchomilné rostliny',
+  'Ruderální rostliny',
+  'Dešťové záhony',
+  'Pro opylovače',
 ] as const
 export type Category = (typeof CATEGORIES)[number]
 
