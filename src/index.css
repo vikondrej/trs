@@ -85,7 +85,7 @@ h2 { font-size: 1.1rem; margin: 1.5rem 0 0.6rem; }
   display: flex; flex-direction: column; align-items: center; min-width: 96px; padding: 4px 12px;
   text-decoration: none; color: var(--muted); font-size: 0.8rem; border-radius: 10px;
 }
-.tabbar a span { font-size: 1.3rem; }
+.tabbar a svg { margin-bottom: 2px; }
 .tabbar a.active { color: var(--ink); background: var(--lime); color: var(--lime-ink); }
 
 .btn {

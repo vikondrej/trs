@@ -7,6 +7,7 @@ import PlantForm from './pages/PlantForm'
 import Beds from './pages/Beds'
 import BedEditor from './pages/BedEditor'
 import Settings from './pages/Settings'
+import { IconLibrary, IconPlanner, IconSettings } from './components/Icons'
 
 export default function App() {
   useEffect(() => {
@@ -29,13 +30,16 @@ export default function App() {
         </main>
         <nav className="tabbar">
           <NavLink to="/" end>
-            <span aria-hidden>🌿</span>Katalog
+            <IconLibrary />
+            Knihovna
           </NavLink>
           <NavLink to="/zahony">
-            <span aria-hidden>▦</span>Záhony
+            <IconPlanner />
+            Plánovač
           </NavLink>
           <NavLink to="/nastaveni">
-            <span aria-hidden>⚙</span>Nastavení
+            <IconSettings />
+            Nastavení
           </NavLink>
         </nav>
       </div>

@@ -254,7 +254,7 @@ export default function BedEditor() {
               <label className="checks">
                 <input type="checkbox" checked={onlyFit} onChange={(e) => setOnlyFit(e.target.checked)} /> Jen vhodné pro stanoviště
               </label>
-              {candidates.length === 0 && <p className="hint">Žádná rostlina. Přidej rostliny v katalogu nebo vypni filtr.</p>}
+              {candidates.length === 0 && <p className="hint">Žádná rostlina. Přidej rostliny do knihovny nebo vypni filtr.</p>}
               <ul className="picklist">
                 {candidates.map((p) => (
                   <li key={p.id}>

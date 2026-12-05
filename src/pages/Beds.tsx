@@ -35,7 +35,7 @@ export default function Beds() {
   return (
     <div className="page">
       <header className="pagehead">
-        <h1>Záhony</h1>
+        <h1>Plánovač</h1>
         {!creating && (
           <button className="btn primary" onClick={() => setCreating(true)}>
             + Nový záhon

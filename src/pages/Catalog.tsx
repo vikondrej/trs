@@ -63,7 +63,7 @@ export default function Catalog() {
       <header className="pagehead">
         <div className="brand">
           <img src={isDark ? './logo-dark.svg' : './logo-light.svg'} alt="" />
-          <h1>Katalog rostlin</h1>
+          <h1>Knihovna rostlin</h1>
         </div>
         <Link className="btn primary" to="/rostlina/nova">
           + Přidat
@@ -148,7 +148,7 @@ export default function Catalog() {
 
       {plants && list.length === 0 && (
         <p className="empty">
-          {plants.length ? 'Žádná rostlina neodpovídá filtrům.' : 'Katalog je zatím prázdný. Přidej první rostlinu.'}
+          {plants.length ? 'Žádná rostlina neodpovídá filtrům.' : 'Knihovna je zatím prázdná. Přidej první rostlinu.'}
         </p>
       )}
 
