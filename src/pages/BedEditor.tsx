@@ -252,7 +252,7 @@ export default function BedEditor() {
             <div className="panel">
               <input type="search" placeholder="Hledat rostlinu…" value={q} onChange={(e) => setQ(e.target.value)} />
               <label className="checks">
-                <input type="checkbox" checked={onlyFit} onChange={(e) => setOnlyFit(e.target.checked)} /> Jen vhodné pro stanoviště
+                <input type="checkbox" checked={onlyFit} onChange={(e) => setOnlyFit(e.target.checked)} /> jen vhodné pro stanoviště
               </label>
               {candidates.length === 0 && <p className="hint">Žádná rostlina. Přidej rostliny do knihovny nebo vypni filtr.</p>}
               <ul className="picklist">

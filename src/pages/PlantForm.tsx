@@ -351,10 +351,10 @@ export default function PlantForm() {
         <span className="lbl">Měsíce kvetení</span>
         <Chips options={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]} value={p.bloomMonths} onChange={(v) => set('bloomMonths', v.sort((a, b) => a - b))} label={(m) => MONTHS[m - 1]} />
         <div className="checks">
-          {!isWoody && <label><input type="checkbox" checked={!!p.reblooms} onChange={(e) => set('reblooms', e.target.checked)} /> Remontuje</label>}
-          <label><input type="checkbox" checked={!!p.scent} onChange={(e) => set('scent', e.target.checked)} /> Voní</label>
-          <label><input type="checkbox" checked={!!p.evergreen} onChange={(e) => set('evergreen', e.target.checked)} /> Stálezelená</label>
-          <label><input type="checkbox" checked={!!p.winterInterest} onChange={(e) => set('winterInterest', e.target.checked)} /> Zimní aspekt</label>
+          {!isWoody && <label><input type="checkbox" checked={!!p.reblooms} onChange={(e) => set('reblooms', e.target.checked)} /> remontuje</label>}
+          <label><input type="checkbox" checked={!!p.scent} onChange={(e) => set('scent', e.target.checked)} /> voní</label>
+          <label><input type="checkbox" checked={!!p.evergreen} onChange={(e) => set('evergreen', e.target.checked)} /> stálezelená</label>
+          <label><input type="checkbox" checked={!!p.winterInterest} onChange={(e) => set('winterInterest', e.target.checked)} /> zimní aspekt</label>
         </div>
       </section>
 
@@ -466,10 +466,10 @@ export default function PlantForm() {
             </Field>
           </div>
           <div className="checks">
-            <label><input type="checkbox" checked={!!p.tree?.climate?.klimastrom} onChange={(e) => setTree('climate', { ...p.tree?.climate, klimastrom: e.target.checked })} /> Klimastrom</label>
-            <label><input type="checkbox" checked={!!p.tree?.native} onChange={(e) => setTree('native', e.target.checked)} /> Původní v ČR</label>
-            <label><input type="checkbox" checked={!!p.tree?.fruitsMess} onChange={(e) => setTree('fruitsMess', e.target.checked)} /> Padající plody</label>
-            <label><input type="checkbox" checked={!!p.tree?.pollenAllergen} onChange={(e) => setTree('pollenAllergen', e.target.checked)} /> Alergenní pyl</label>
+            <label><input type="checkbox" checked={!!p.tree?.climate?.klimastrom} onChange={(e) => setTree('climate', { ...p.tree?.climate, klimastrom: e.target.checked })} /> klimastrom</label>
+            <label><input type="checkbox" checked={!!p.tree?.native} onChange={(e) => setTree('native', e.target.checked)} /> původní v ČR</label>
+            <label><input type="checkbox" checked={!!p.tree?.fruitsMess} onChange={(e) => setTree('fruitsMess', e.target.checked)} /> padající plody</label>
+            <label><input type="checkbox" checked={!!p.tree?.pollenAllergen} onChange={(e) => setTree('pollenAllergen', e.target.checked)} /> alergenní pyl</label>
           </div>
         </section>
       )}
@@ -477,9 +477,9 @@ export default function PlantForm() {
       <section>
         <h2>Další</h2>
         <div className="checks">
-          <label><input type="checkbox" checked={!!p.beeFriendly} onChange={(e) => set('beeFriendly', e.target.checked)} /> Včelařsky cenná</label>
-          <label><input type="checkbox" checked={!!p.toxic} onChange={(e) => set('toxic', e.target.checked)} /> Jedovatá</label>
-          <label><input type="checkbox" checked={!!p.invasive} onChange={(e) => set('invasive', e.target.checked)} /> Invazní</label>
+          <label><input type="checkbox" checked={!!p.beeFriendly} onChange={(e) => set('beeFriendly', e.target.checked)} /> včelařsky cenná</label>
+          <label><input type="checkbox" checked={!!p.toxic} onChange={(e) => set('toxic', e.target.checked)} /> jedovatá</label>
+          <label><input type="checkbox" checked={!!p.invasive} onChange={(e) => set('invasive', e.target.checked)} /> invazní</label>
         </div>
         <div className="fields">
           <Field label="Použití" wide>
