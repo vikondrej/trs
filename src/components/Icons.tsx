@@ -25,14 +25,20 @@ export const IconPlanner = () => (
   </svg>
 )
 
-/** Moodboardy: mřížka čtyř plných čtverců. */
+/** Palety: vzorník barev, na přední kartě vyříznuté pruhy kvetení. */
 export const IconMoodboard = () => (
   <svg {...base}>
-    <g fill="currentColor">
-      <rect x="3.5" y="3.5" width="7.6" height="7.6" rx="1.6" />
-      <rect x="12.9" y="3.5" width="7.6" height="7.6" rx="1.6" />
-      <rect x="3.5" y="12.9" width="7.6" height="7.6" rx="1.6" />
-      <rect x="12.9" y="12.9" width="7.6" height="7.6" rx="1.6" />
+    <g transform="translate(1.5 0.5)">
+      <g fill="currentColor" stroke="var(--badge-bg)" strokeWidth="1.4">
+        <rect x="3.2" y="3" width="6.4" height="17" rx="2" transform="rotate(60 6.4 17)" />
+        <rect x="3.2" y="3" width="6.4" height="17" rx="2" transform="rotate(30 6.4 17)" />
+        <rect x="3.2" y="3" width="6.4" height="17" rx="2" />
+      </g>
+      <g fill="var(--badge-bg)">
+        <rect x="4.6" y="5.2" width="3.2" height="1.6" rx="0.8" />
+        <rect x="5.4" y="8.4" width="2.8" height="1.6" rx="0.8" />
+        <rect x="4.6" y="11.6" width="2.4" height="1.6" rx="0.8" />
+      </g>
     </g>
   </svg>
 )
