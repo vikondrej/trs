@@ -9,6 +9,7 @@ import {
   MOISTURE_LABELS,
   MONTHS,
   PLANT_TYPE_LABELS,
+  categoryTone,
   ROLE_LABELS,
   SUITABILITY_LABELS,
   plantName,
@@ -55,7 +56,11 @@ export default function PlantDetail() {
             {p.czechName} {p.family && `· ${p.family}`} · {PLANT_TYPE_LABELS[p.type] ?? p.type}
           </p>
           {!!p.categories?.length && (
-            <p className="tags">{p.categories.map((c) => `#${c}`).join(' ')}</p>
+            <p className="tags">
+              {p.categories.map((c) => (
+                <span key={c} className={`tag ${categoryTone(c)}`}>#{c}</span>
+              ))}
+            </p>
           )}
         </div>
         <div>

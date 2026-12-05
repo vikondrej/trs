@@ -11,6 +11,7 @@ import {
   MOISTURE_LABELS,
   MONTHS,
   CATEGORIES,
+  categoryTone,
   WOODY_CATEGORY_GROUPS,
   PLANT_TYPE_LABELS,
   plantName,
@@ -88,7 +89,8 @@ export default function Catalog() {
           {(!types.length || types.some((t) => t === 'trvalka' || t === 'jina')) && (
             <>
               <label>Kategorie trvalek</label>
-              <Chips options={CATEGORIES} value={cats} onChange={setCats} label={(c) => `#${c}`} />
+              <Chips options={CATEGORIES} value={cats} onChange={setCats} label={(c) => `#${c}`}
+                    tone={categoryTone} />
             </>
           )}
           {(!types.length || types.some((t) => t === 'strom' || t === 'ker')) && (
@@ -97,7 +99,8 @@ export default function Catalog() {
               {WOODY_CATEGORY_GROUPS.map((g) => (
                 <div key={g.name} className="catgroup">
                   <small>{g.name}</small>
-                  <Chips options={g.items as readonly Category[]} value={cats} onChange={setCats} label={(c) => `#${c}`} />
+                  <Chips options={g.items as readonly Category[]} value={cats} onChange={setCats} label={(c) => `#${c}`}
+                    tone={categoryTone} />
                 </div>
               ))}
             </>
@@ -155,7 +158,13 @@ export default function Catalog() {
               <div className="cardbody">
                 <strong className="sci">{plantName(p)}</strong>
                 {p.czechName && <span className="cz">{p.czechName}</span>}
-                {!!p.categories?.length && <span className="tags">{p.categories.map((c) => `#${c}`).join(' ')}</span>}
+                {!!p.categories?.length && (
+                  <span className="tags">
+                    {p.categories.map((c) => (
+                      <span key={c} className={`tag ${categoryTone(c)}`}>#{c}</span>
+                    ))}
+                  </span>
+                )}
                 <span className="meta">
                   {p.flowerColors.slice(0, 4).map((c) => (
                     <i key={c} className="swatch" style={{ background: COLOR_SWATCH[c] }} />

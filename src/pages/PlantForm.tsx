@@ -11,6 +11,7 @@ import {
   MOISTURE_LABELS,
   MONTHS,
   CATEGORIES,
+  categoryTone,
   WOODY_CATEGORY_GROUPS,
   categoriesFor,
   type Category,
@@ -214,6 +215,7 @@ export default function PlantForm() {
                     value={p.categories ?? []}
                     onChange={(v) => set('categories', v)}
                     label={(c) => `#${c}`}
+                    tone={categoryTone}
                   />
                 </div>
               ))
@@ -223,6 +225,7 @@ export default function PlantForm() {
                 value={p.categories ?? []}
                 onChange={(v) => set('categories', v)}
                 label={(c) => `#${c}`}
+                    tone={categoryTone}
               />
             )}
           </div>

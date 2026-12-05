@@ -12,14 +12,14 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: false,
-      includeAssets: ['favicon.svg', 'icon-192.png'],
+      includeAssets: ['favicon.svg', 'icon-180.png', 'icon-192.png'],
       manifest: {
         name: 'Trvalky – katalog a plánovač záhonů',
         short_name: 'Trvalky',
         lang: 'cs',
         description: 'Osobní katalog rostlin a plánovač trvalkových záhonů',
-        theme_color: '#3d5a3a',
-        background_color: '#f6f4ee',
+        theme_color: '#0b2b26',
+        background_color: '#0b2b26',
         display: 'standalone',
         start_url: './',
         icons: [

@@ -49,6 +49,13 @@ export const WOODY_CATEGORIES = WOODY_CATEGORY_GROUPS.flatMap((g) => g.items)
 
 export type Category = (typeof CATEGORIES)[number] | (typeof WOODY_CATEGORY_GROUPS)[number]['items'][number]
 
+/** Barva štítku kategorie (1–4), stálá pro každou kategorii. */
+export function categoryTone(c: string): string {
+  const all: readonly string[] = [...CATEGORIES, ...WOODY_CATEGORIES]
+  const i = all.indexOf(c)
+  return `tone${((i < 0 ? c.length : i) % 4) + 1}`
+}
+
 export const isWoodyType = (t: PlantType) => t === 'strom' || t === 'ker'
 export const categoriesFor = (t: PlantType): readonly Category[] => (isWoodyType(t) ? WOODY_CATEGORIES : CATEGORIES)
 

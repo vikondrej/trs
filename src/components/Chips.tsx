@@ -4,6 +4,8 @@ interface Props<T extends string | number> {
   onChange: (v: T[]) => void
   label?: (o: T) => string
   swatch?: (o: T) => string | undefined
+  /** CSS třída pro vybraný čip (barevné štítky) */
+  tone?: (o: T) => string
 }
 
 /** Vícenásobný výběr dotykovými "čipy". */
@@ -13,6 +15,7 @@ export default function Chips<T extends string | number>({
   onChange,
   label = (o) => String(o),
   swatch,
+  tone,
 }: Props<T>) {
   const toggle = (o: T) =>
     onChange(value.includes(o) ? value.filter((v) => v !== o) : [...value, o])
@@ -22,7 +25,7 @@ export default function Chips<T extends string | number>({
         <button
           type="button"
           key={String(o)}
-          className={value.includes(o) ? 'chip on' : 'chip'}
+          className={value.includes(o) ? `chip on ${tone?.(o) ?? ''}` : 'chip'}
           onClick={() => toggle(o)}
         >
           {swatch?.(o) && <i className="swatch" style={{ background: swatch(o) }} />}
