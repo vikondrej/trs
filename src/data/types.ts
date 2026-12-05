@@ -28,22 +28,26 @@ export const CATEGORIES = [
 
 /** Kategorie pro stromy a keře, inspirované členěním treesforthee.com. */
 export const WOODY_CATEGORY_GROUPS = [
-  { name: 'Skupina', items: ['Okrasné', 'Ovocné', 'Jehličnaté', 'Stálezelené', 'Popínavé'] },
+  {
+    name: 'Skupina',
+    items: [
+      'Okrasné', 'Ovocné', 'Jehličnaté', 'Stálezelené', 'Popínavé',
+      'Domácí druh', 'Český kultivar', 'Pro včely', 'Nealergenní',
+      'Dekorativní plody', 'Jedlé plody', 'Dekorativní borka', 'Podzimní zbarvení', 'Barevné listy',
+    ],
+  },
   {
     name: 'Použití',
     items: ['Úzké ulice a malé prostory', 'Stromořadí a aleje', 'Parky a velké zahrady', 'Krajina', 'Živé ploty', 'Solitéry'],
   },
   {
     name: 'Odolnost',
-    items: ['Snáší sucho', 'Zpevněné plochy', 'Městské prostředí', 'Tolerantní k zasolení', 'Odolné vůči větru', 'Klimastrom'],
+    items: [
+      'Snáší sucho', 'Zpevněné plochy', 'Městské prostředí', 'Tolerantní k zasolení', 'Odolné vůči větru', 'Klimastrom',
+      'Zamokřené půdy', 'Těžké jílovité půdy', 'Snáší zaplavení', 'Vápenité půdy', 'Kyselé půdy',
+    ],
   },
-  { name: 'Stanoviště', items: ['Zamokřené půdy', 'Těžké jílovité půdy', 'Snáší zaplavení', 'Vápenité půdy', 'Kyselé půdy'] },
   { name: 'Koruna', items: ['Sloupovitá', 'Kulovitá', 'Převislá'] },
-  {
-    name: 'Ozdobnost',
-    items: ['Dekorativní plody', 'Jedlé plody', 'Dekorativní borka', 'Podzimní zbarvení', 'Barevné listy'],
-  },
-  { name: 'Další', items: ['Domácí druh', 'Český kultivar', 'Pro včely', 'Nealergenní'] },
 ] as const
 export const WOODY_CATEGORIES = WOODY_CATEGORY_GROUPS.flatMap((g) => g.items)
 
