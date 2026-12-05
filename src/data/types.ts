@@ -1,0 +1,210 @@
+// Datový model podle návrhu. Všechny záznamy mají id (UUID) a updatedAt,
+// aby šla doplnit synchronizace přes Supabase.
+
+export type PlantType =
+  | 'trvalka'
+  | 'trava'
+  | 'kapradina'
+  | 'cibulovina'
+  | 'ker'
+  | 'strom'
+  | 'jina'
+
+export const PLANT_TYPE_LABELS: Record<PlantType, string> = {
+  trvalka: 'Trvalka',
+  trava: 'Okrasná tráva',
+  kapradina: 'Kapradina',
+  cibulovina: 'Cibulovina',
+  ker: 'Keř',
+  strom: 'Strom',
+  jina: 'Jiná',
+}
+
+export type Light = 'slunce' | 'polostin' | 'stin'
+export const LIGHT_LABELS: Record<Light, string> = {
+  slunce: 'Slunce',
+  polostin: 'Polostín',
+  stin: 'Stín',
+}
+
+export type Moisture = 'sucha' | 'cerstva' | 'vlhka' | 'mokra'
+export const MOISTURE_LABELS: Record<Moisture, string> = {
+  sucha: 'Suchá',
+  cerstva: 'Čerstvá',
+  vlhka: 'Vlhká',
+  mokra: 'Mokrá',
+}
+
+export type BedRole = 'strukturni' | 'doprovodna' | 'vyplnova' | 'pudokryvna'
+export const ROLE_LABELS: Record<BedRole, string> = {
+  strukturni: 'Strukturní',
+  doprovodna: 'Doprovodná',
+  vyplnova: 'Výplňová',
+  pudokryvna: 'Půdokryvná',
+}
+
+export const FLOWER_COLORS = [
+  'bílá',
+  'krémová',
+  'žlutá',
+  'oranžová',
+  'červená',
+  'růžová',
+  'fialová',
+  'modrá',
+  'zelená',
+  'hnědá',
+  'vícebarevná',
+] as const
+export type FlowerColor = (typeof FLOWER_COLORS)[number]
+
+export const COLOR_SWATCH: Record<FlowerColor, string> = {
+  bílá: '#ffffff',
+  krémová: '#f6ecc9',
+  žlutá: '#f2c94c',
+  oranžová: '#f2994a',
+  červená: '#d64545',
+  růžová: '#ee8fb6',
+  fialová: '#8e5cc4',
+  modrá: '#4a7fd6',
+  zelená: '#7fae5b',
+  hnědá: '#8a5a3b',
+  vícebarevná: 'conic-gradient(#d64545,#f2c94c,#4a7fd6,#d64545)',
+}
+
+export const MONTHS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII']
+
+/** Hodnocení vhodnosti (stromy, keře). */
+export type Suitability = 'ano' | 'podminene' | 'ne'
+export const SUITABILITY_LABELS: Record<Suitability, string> = {
+  ano: 'Vhodný',
+  podminene: 'Podmíněně',
+  ne: 'Nevhodný',
+}
+
+export interface Photo {
+  id: string
+  url: string
+  /** Stránka originálu (Commons, iNaturalist…) */
+  sourceUrl?: string
+  author?: string
+  license?: string
+  source?: string
+  season?: string
+  kind?: 'kvet' | 'rostlina' | 'list' | 'zima' | 'jine'
+  /** Vlastní fotka uložená v zařízení */
+  blob?: Blob
+}
+
+export interface SourceRef {
+  title: string
+  url?: string
+  date?: string
+}
+
+export interface TreeTraits {
+  heightM?: { min?: number; max?: number }
+  widthM?: { min?: number; max?: number }
+  crownShape?: string
+  growthRate?: 'pomaly' | 'stredni' | 'rychly'
+  suitability?: {
+    stromoradi?: Suitability
+    ulice?: Suitability
+    parky?: Suitability
+    krajina?: Suitability
+    zahrada?: Suitability
+  }
+  climate?: {
+    sucho?: Suitability
+    horko?: Suitability
+    mestskeKlima?: Suitability
+    klimastrom?: boolean
+    zdrojHodnoceni?: string
+  }
+  roots?: string
+  fruitsMess?: boolean
+  pollenAllergen?: boolean
+  native?: boolean
+}
+
+export interface Plant {
+  id: string
+  updatedAt: number
+  deleted?: boolean
+
+  type: PlantType
+  genus: string
+  species?: string
+  cultivar?: string
+  czechName?: string
+  synonyms?: string[]
+  family?: string
+
+  heightCm?: { min?: number; max?: number }
+  widthCm?: number
+  perM2?: number
+
+  flowerColors: FlowerColor[]
+  bloomMonths: number[] // 1–12
+  reblooms?: boolean
+  scent?: boolean
+  leafColor?: string
+
+  light: Light[]
+  moisture: Moisture[]
+  soil?: string
+  ph?: string
+  usdaZone?: number
+
+  habit?: string
+  evergreen?: boolean
+  winterInterest?: boolean
+
+  roles: BedRole[]
+  habitatCodes?: string // Lebensbereiche, např. "Fr1–2, B1"
+
+  uses?: string
+  pests?: string
+  beeFriendly?: boolean
+  toxic?: boolean
+  invasive?: boolean
+  notes?: string
+  tags?: string[]
+
+  tree?: TreeTraits
+
+  photos: Photo[]
+  sources: SourceRef[]
+}
+
+export interface Bed {
+  id: string
+  updatedAt: number
+  deleted?: boolean
+  name: string
+  /** Body mnohoúhelníku v metrech */
+  shape: { x: number; y: number }[]
+  light: Light
+  moisture: Moisture
+  soil?: string
+  orientation?: string
+  notes?: string
+}
+
+export interface Planting {
+  id: string
+  updatedAt: number
+  deleted?: boolean
+  bedId: string
+  plantId: string
+  x: number
+  y: number
+  /** Poloměr skupiny v metrech */
+  radius: number
+  count: number
+}
+
+export function plantName(p: Plant): string {
+  const sci = [p.genus, p.species].filter(Boolean).join(' ')
+  return p.cultivar ? `${sci} '${p.cultivar}'` : sci
+}

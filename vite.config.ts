@@ -1,0 +1,40 @@
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+import { VitePWA } from 'vite-plugin-pwa'
+
+export default defineConfig({
+  base: './',
+  plugins: [
+    react(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      includeAssets: ['favicon.svg', 'icon-192.png'],
+      manifest: {
+        name: 'Trvalky – katalog a plánovač záhonů',
+        short_name: 'Trvalky',
+        lang: 'cs',
+        description: 'Osobní katalog rostlin a plánovač trvalkových záhonů',
+        theme_color: '#3d5a3a',
+        background_color: '#f6f4ee',
+        display: 'standalone',
+        start_url: './',
+        icons: [
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png}'],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) =>
+              url.hostname.endsWith('wikimedia.org') || url.hostname.includes('inaturalist'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'plant-photos', expiration: { maxEntries: 2000 } },
+          },
+        ],
+      },
+    }),
+  ],
+})

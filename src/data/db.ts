@@ -1,0 +1,97 @@
+import Dexie, { type EntityTable } from 'dexie'
+import type { Bed, Plant, Planting } from './types'
+
+export const db = new Dexie('trvalky') as Dexie & {
+  plants: EntityTable<Plant, 'id'>
+  beds: EntityTable<Bed, 'id'>
+  plantings: EntityTable<Planting, 'id'>
+}
+
+db.version(1).stores({
+  plants: 'id, updatedAt, type, genus, czechName',
+  beds: 'id, updatedAt, name',
+  plantings: 'id, updatedAt, bedId, plantId',
+})
+
+export const newId = () => crypto.randomUUID()
+
+export async function savePlant(p: Plant) {
+  await db.plants.put({ ...p, updatedAt: Date.now() })
+}
+
+export async function deletePlant(id: string) {
+  // měkké smazání kvůli pozdější synchronizaci
+  await db.plants.update(id, { deleted: true, updatedAt: Date.now() })
+}
+
+/** Požádá prohlížeč o trvalé úložiště (Safari ho ochotněji dává aplikacím na ploše). */
+export async function requestPersistence(): Promise<boolean | undefined> {
+  if (!navigator.storage?.persist) return undefined
+  if (await navigator.storage.persisted()) return true
+  return navigator.storage.persist()
+}
+
+interface Backup {
+  app: 'trvalky'
+  version: 1
+  exportedAt: string
+  plants: Plant[]
+  beds: Bed[]
+  plantings: Planting[]
+}
+
+async function blobToDataUrl(b: Blob): Promise<string> {
+  return new Promise((res, rej) => {
+    const r = new FileReader()
+    r.onload = () => res(r.result as string)
+    r.onerror = rej
+    r.readAsDataURL(b)
+  })
+}
+
+export async function exportBackup(): Promise<Blob> {
+  const plants = await db.plants.toArray()
+  // vlastní fotky (blob) převést na data URL, aby šly do JSON
+  const serial = await Promise.all(
+    plants.map(async (p) => ({
+      ...p,
+      photos: await Promise.all(
+        p.photos.map(async (ph) =>
+          ph.blob ? { ...ph, blob: undefined, url: await blobToDataUrl(ph.blob) } : ph,
+        ),
+      ),
+    })),
+  )
+  const data: Backup = {
+    app: 'trvalky',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    plants: serial,
+    beds: await db.beds.toArray(),
+    plantings: await db.plantings.toArray(),
+  }
+  return new Blob([JSON.stringify(data)], { type: 'application/json' })
+}
+
+/** Import: záznam se přepíše jen tehdy, když je v záloze novější. */
+export async function importBackup(file: File): Promise<number> {
+  const data = JSON.parse(await file.text()) as Backup
+  if (data.app !== 'trvalky') throw new Error('Soubor není záloha aplikace Trvalky.')
+  let n = 0
+  await db.transaction('rw', db.plants, db.beds, db.plantings, async () => {
+    for (const [table, rows] of [
+      [db.plants, data.plants],
+      [db.beds, data.beds],
+      [db.plantings, data.plantings],
+    ] as const) {
+      for (const row of rows as { id: string; updatedAt: number }[]) {
+        const cur = await (table as Dexie.Table<{ id: string; updatedAt: number }, string>).get(row.id)
+        if (!cur || cur.updatedAt < row.updatedAt) {
+          await (table as Dexie.Table<{ id: string; updatedAt: number }, string>).put(row)
+          n++
+        }
+      }
+    }
+  })
+  return n
+}
