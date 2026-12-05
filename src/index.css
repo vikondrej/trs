@@ -210,3 +210,4 @@ input[type='checkbox'] { width: 22px; min-height: 22px; accent-color: var(--gree
   background: var(--bg);
   z-index: 50;
 }
+.form section h2, .detail h2 { text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.95rem; }
