@@ -77,7 +77,7 @@ export default function Catalog() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
-        <button className="btn" onClick={() => setShowFilters((s) => !s)}>
+        <button className="btn filterbtn" onClick={() => setShowFilters((s) => !s)}>
           Filtry{activeFilters ? ` (${activeFilters})` : ''}
         </button>
       </div>
