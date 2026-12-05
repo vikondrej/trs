@@ -33,6 +33,30 @@ export async function savePlant(p: Plant) {
   notify()
 }
 
+export async function saveBed(b: Bed) {
+  await db.beds.put({ ...b, updatedAt: Date.now() })
+  notify()
+}
+
+export async function savePlanting(p: Planting) {
+  await db.plantings.put({ ...p, updatedAt: Date.now() })
+  notify()
+}
+
+export async function deletePlanting(id: string) {
+  await db.plantings.update(id, { deleted: true, updatedAt: Date.now() })
+  notify()
+}
+
+export async function deleteBed(id: string) {
+  const now = Date.now()
+  await db.transaction('rw', db.beds, db.plantings, async () => {
+    await db.beds.update(id, { deleted: true, updatedAt: now })
+    await db.plantings.where('bedId').equals(id).modify({ deleted: true, updatedAt: now })
+  })
+  notify()
+}
+
 export async function deletePlant(id: string) {
   // měkké smazání kvůli pozdější synchronizaci
   await db.plants.update(id, { deleted: true, updatedAt: Date.now() })

@@ -5,6 +5,7 @@ import Catalog from './pages/Catalog'
 import PlantDetail from './pages/PlantDetail'
 import PlantForm from './pages/PlantForm'
 import Beds from './pages/Beds'
+import BedEditor from './pages/BedEditor'
 import Settings from './pages/Settings'
 
 export default function App() {
@@ -22,6 +23,7 @@ export default function App() {
             <Route path="/rostlina/:id" element={<PlantDetail />} />
             <Route path="/rostlina/:id/upravit" element={<PlantForm />} />
             <Route path="/zahony" element={<Beds />} />
+            <Route path="/zahony/:id" element={<BedEditor />} />
             <Route path="/nastaveni" element={<Settings />} />
           </Routes>
         </main>
