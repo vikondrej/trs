@@ -17,7 +17,7 @@ export default function Moodboards() {
   return (
     <div className="page">
       <header className="pagehead">
-        <h1>Moodboardy</h1>
+        <h1>Moodboardy a palety kvetení</h1>
         <button className="btn primary" onClick={create}>+ Nový moodboard</button>
       </header>
       {moodboards && list.length === 0 && (
