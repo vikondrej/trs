@@ -56,6 +56,14 @@ function Drops({ m }: { m: Moisture[] }) {
   )
 }
 
+/** U dřevin se kapky berou ze zálivky (málo / středně / hodně). */
+function woodyDrops(p: Plant): Moisture[] {
+  if (p.type !== 'strom' && p.type !== 'ker') return p.moisture
+  const w = p.tree?.water
+  if (!w) return p.moisture
+  return [({ malo: 'sucha', stredne: 'cerstva', hodne: 'vlhka' } as const)[w]]
+}
+
 function Legend() {
   return (
     <div className="mb-legend">
@@ -112,7 +120,7 @@ function PalettePage({ plants, title, subtitle, count, page }: { plants: Plant[]
             <div className="c">{heightText(p)}</div>
             <div className="mb-site">
               {p.light.map((l) => <SunIcon key={l} l={l} />)}
-              {p.moisture.length > 0 && <Drops m={p.moisture} />}
+              {woodyDrops(p).length > 0 && <Drops m={woodyDrops(p)} />}
             </div>
           </div>
         ))}

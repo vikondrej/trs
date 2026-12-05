@@ -15,6 +15,8 @@ import {
   plantName,
   type Suitability,
   lc,
+  WATER_LABELS,
+  isWoodyType,
 } from '../data/types'
 
 function Row({ k, children }: { k: string; children: ReactNode }) {
@@ -29,7 +31,7 @@ function Row({ k, children }: { k: string; children: ReactNode }) {
 
 const suit = (s?: Suitability) => (s ? SUITABILITY_LABELS[s] : undefined)
 const range = (r?: { min?: number; max?: number }, unit = 'cm') =>
-  r && (r.min || r.max) ? `${[r.min, r.max].filter((x) => x != null).join('–')} ${unit}` : undefined
+  r && (r.min || r.max) ? `${[r.min, r.max].filter((x) => x != null).join('–').replace(/\./g, ',')} ${unit}` : undefined
 
 export default function PlantDetail() {
   const { id } = useParams()
@@ -38,6 +40,7 @@ export default function PlantDetail() {
   if (p === undefined) return <div className="page">Načítám…</div>
   if (!p || p.deleted) return <div className="page">Rostlina nenalezena.</div>
 
+  const woody = isWoodyType(p.type)
   const flags = [
     p.reblooms && 'remontuje',
     p.scent && 'voní',
@@ -91,12 +94,29 @@ export default function PlantDetail() {
       </div>
 
       <dl className="props">
-        <Row k="Výška">{range(p.heightCm)}</Row>
-        <Row k="Šířka trsu">{p.widthCm && `${p.widthCm} cm`}</Row>
-        <Row k="Spon">{p.perM2 && `${p.perM2} ks/m²`}</Row>
+        {woody ? (
+          <>
+            <Row k="Výška">{range(p.tree?.heightM, 'm')}</Row>
+            <Row k="Šířka koruny">{range(p.tree?.widthM, 'm')}</Row>
+            <Row k="Roční přírůstek">{range(p.tree?.growthCm)}</Row>
+          </>
+        ) : (
+          <>
+            <Row k="Výška">{range(p.heightCm)}</Row>
+            <Row k="Šířka trsu">{p.widthCm && `${p.widthCm} cm`}</Row>
+            <Row k="Spon">{p.perM2 && `${p.perM2} ks/m²`}</Row>
+          </>
+        )}
         <Row k="Barva květu">{p.flowerColors.join(', ')}</Row>
         <Row k="Světlo">{p.light.map((l) => LIGHT_LABELS[l]).join(', ')}</Row>
-        <Row k="Vlhkost půdy">{p.moisture.map((m) => MOISTURE_LABELS[m]).join(', ')}</Row>
+        {woody ? (
+          <>
+            <Row k="Zálivka">{p.tree?.water && WATER_LABELS[p.tree.water]}</Row>
+            <Row k="Typ půdy">{p.tree?.soils?.join(', ')}</Row>
+          </>
+        ) : (
+          <Row k="Vlhkost půdy">{p.moisture.map((m) => MOISTURE_LABELS[m]).join(', ')}</Row>
+        )}
         <Row k="Půda">{p.soil}</Row>
         <Row k="pH">{p.ph}</Row>
         <Row k="Mrazuvzdornost">{p.usdaZone && `USDA ${p.usdaZone}`}</Row>
@@ -115,8 +135,6 @@ export default function PlantDetail() {
         <>
           <h2>Strom / keř</h2>
           <dl className="props">
-            <Row k="Výška">{range(p.tree.heightM, 'm')}</Row>
-            <Row k="Šířka">{range(p.tree.widthM, 'm')}</Row>
             <Row k="Tvar koruny">{p.tree.crownShape}</Row>
             <Row k="Stromořadí">{suit(p.tree.suitability?.stromoradi)}</Row>
             <Row k="Ulice">{suit(p.tree.suitability?.ulice)}</Row>

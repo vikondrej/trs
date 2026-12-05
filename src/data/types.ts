@@ -163,9 +163,33 @@ export interface SourceRef {
   date?: string
 }
 
+/** Zálivka / nárok na vodu u dřevin (jako „Wasser“ u Lorbergu). */
+export type Water = 'malo' | 'stredne' | 'hodne'
+export const WATER_LABELS: Record<Water, string> = { malo: 'málo', stredne: 'středně', hodne: 'hodně' }
+
+/** Typy půdy u dřevin, členění podle katalogu Lorberg. */
+export const SOIL_TYPES = [
+  'normální',
+  'písčitá',
+  'hlinitá',
+  'jílovitá',
+  'štěrkovitá',
+  'humózní',
+  'vápnitá',
+  'kyselá',
+  'propustná',
+  'zhutněná',
+] as const
+export type SoilType = (typeof SOIL_TYPES)[number]
+
 export interface TreeTraits {
   heightM?: { min?: number; max?: number }
+  /** Šířka koruny */
   widthM?: { min?: number; max?: number }
+  /** Roční přírůstek */
+  growthCm?: { min?: number; max?: number }
+  water?: Water
+  soils?: SoilType[]
   crownShape?: string
   growthRate?: 'pomaly' | 'stredni' | 'rychly'
   suitability?: {

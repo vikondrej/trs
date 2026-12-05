@@ -29,6 +29,9 @@ import {
   normalizePlant,
   type TreeTraits,
   lc,
+  SOIL_TYPES,
+  WATER_LABELS,
+  type Water,
 } from '../data/types'
 
 const empty = (): Plant => ({
@@ -173,6 +176,16 @@ export default function PlantForm() {
           <button type="button" className="btn" onClick={findNames} disabled={busy === 'names'}>
             {busy === 'names' ? 'Hledám…' : 'Dohledat'}
           </button>
+          {(p.genus || nameQ) && (
+            <a
+              className="btn"
+              target="_blank"
+              rel="noreferrer"
+              href={`https://www.lorberg.com/de-de/suche?key=${encodeURIComponent(p.genus ? [p.genus, p.species].filter(Boolean).join(' ') : nameQ)}`}
+            >
+              Lorberg ↗
+            </a>
+          )}
         </div>
         {hits && (
           <ul className="hits">
@@ -299,26 +312,49 @@ export default function PlantForm() {
 
       <section>
         <h2>Rozměry a květ</h2>
-        <div className="fields">
-          <Field label={isWoody ? 'Výška od (cm)' : 'Výška v květu od (cm)'}>
-            <input inputMode="decimal" value={p.heightCm?.min ?? ''} onChange={(e) => set('heightCm', { ...p.heightCm, min: num(e.target.value) })} />
-          </Field>
-          <Field label="do (cm)">
-            <input inputMode="decimal" value={p.heightCm?.max ?? ''} onChange={(e) => set('heightCm', { ...p.heightCm, max: num(e.target.value) })} />
-          </Field>
-          <Field label="Šířka trsu (cm)">
-            <input inputMode="decimal" value={p.widthCm ?? ''} onChange={(e) => set('widthCm', num(e.target.value))} />
-          </Field>
-          <Field label="Spon (ks/m²)">
-            <input inputMode="decimal" value={p.perM2 ?? ''} onChange={(e) => set('perM2', num(e.target.value))} />
-          </Field>
-        </div>
+        {isWoody ? (
+          <div className="fields">
+            <Field label="Výška od (m)">
+              <input inputMode="decimal" value={p.tree?.heightM?.min ?? ''} onChange={(e) => setTree('heightM', { ...p.tree?.heightM, min: num(e.target.value) })} />
+            </Field>
+            <Field label="do (m)">
+              <input inputMode="decimal" value={p.tree?.heightM?.max ?? ''} onChange={(e) => setTree('heightM', { ...p.tree?.heightM, max: num(e.target.value) })} />
+            </Field>
+            <Field label="Šířka koruny od (m)">
+              <input inputMode="decimal" value={p.tree?.widthM?.min ?? ''} onChange={(e) => setTree('widthM', { ...p.tree?.widthM, min: num(e.target.value) })} />
+            </Field>
+            <Field label="do (m)">
+              <input inputMode="decimal" value={p.tree?.widthM?.max ?? ''} onChange={(e) => setTree('widthM', { ...p.tree?.widthM, max: num(e.target.value) })} />
+            </Field>
+            <Field label="Roční přírůstek od (cm)">
+              <input inputMode="decimal" value={p.tree?.growthCm?.min ?? ''} onChange={(e) => setTree('growthCm', { ...p.tree?.growthCm, min: num(e.target.value) })} />
+            </Field>
+            <Field label="do (cm)">
+              <input inputMode="decimal" value={p.tree?.growthCm?.max ?? ''} onChange={(e) => setTree('growthCm', { ...p.tree?.growthCm, max: num(e.target.value) })} />
+            </Field>
+          </div>
+        ) : (
+          <div className="fields">
+            <Field label="Výška v květu od (cm)">
+              <input inputMode="decimal" value={p.heightCm?.min ?? ''} onChange={(e) => set('heightCm', { ...p.heightCm, min: num(e.target.value) })} />
+            </Field>
+            <Field label="do (cm)">
+              <input inputMode="decimal" value={p.heightCm?.max ?? ''} onChange={(e) => set('heightCm', { ...p.heightCm, max: num(e.target.value) })} />
+            </Field>
+            <Field label="Šířka trsu (cm)">
+              <input inputMode="decimal" value={p.widthCm ?? ''} onChange={(e) => set('widthCm', num(e.target.value))} />
+            </Field>
+            <Field label="Spon (ks/m²)">
+              <input inputMode="decimal" value={p.perM2 ?? ''} onChange={(e) => set('perM2', num(e.target.value))} />
+            </Field>
+          </div>
+        )}
         <span className="lbl">Barva květu</span>
         <Chips options={FLOWER_COLORS} value={p.flowerColors} onChange={(v) => set('flowerColors', v)} swatch={(c) => COLOR_SWATCH[c]} />
         <span className="lbl">Měsíce kvetení</span>
         <Chips options={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]} value={p.bloomMonths} onChange={(v) => set('bloomMonths', v.sort((a, b) => a - b))} label={(m) => MONTHS[m - 1]} />
         <div className="checks">
-          <label><input type="checkbox" checked={!!p.reblooms} onChange={(e) => set('reblooms', e.target.checked)} /> Remontuje</label>
+          {!isWoody && <label><input type="checkbox" checked={!!p.reblooms} onChange={(e) => set('reblooms', e.target.checked)} /> Remontuje</label>}
           <label><input type="checkbox" checked={!!p.scent} onChange={(e) => set('scent', e.target.checked)} /> Voní</label>
           <label><input type="checkbox" checked={!!p.evergreen} onChange={(e) => set('evergreen', e.target.checked)} /> Stálezelená</label>
           <label><input type="checkbox" checked={!!p.winterInterest} onChange={(e) => set('winterInterest', e.target.checked)} /> Zimní aspekt</label>
@@ -329,10 +365,26 @@ export default function PlantForm() {
         <h2>Stanoviště</h2>
         <span className="lbl">Světlo</span>
         <Chips options={Object.keys(LIGHT_LABELS) as Light[]} value={p.light} onChange={(v) => set('light', v)} label={(o) => LIGHT_LABELS[o]} />
-        <span className="lbl">Vlhkost půdy</span>
-        <Chips options={Object.keys(MOISTURE_LABELS) as Moisture[]} value={p.moisture} onChange={(v) => set('moisture', v)} label={(o) => MOISTURE_LABELS[o]} />
+        {isWoody ? (
+          <>
+            <span className="lbl">Zálivka</span>
+            <Chips
+              options={Object.keys(WATER_LABELS) as Water[]}
+              value={p.tree?.water ? [p.tree.water] : []}
+              onChange={(v) => setTree('water', v.filter((x) => x !== p.tree?.water)[0])}
+              label={(o) => WATER_LABELS[o]}
+            />
+            <span className="lbl">Typ půdy</span>
+            <Chips options={SOIL_TYPES} value={p.tree?.soils ?? []} onChange={(v) => setTree('soils', v)} />
+          </>
+        ) : (
+          <>
+            <span className="lbl">Vlhkost půdy</span>
+            <Chips options={Object.keys(MOISTURE_LABELS) as Moisture[]} value={p.moisture} onChange={(v) => set('moisture', v)} label={(o) => MOISTURE_LABELS[o]} />
+          </>
+        )}
         <div className="fields">
-          <Field label="Půda">
+          <Field label={isWoody ? 'Půda – poznámka' : 'Půda'}>
             <input value={p.soil ?? ''} onChange={(e) => set('soil', e.target.value)} placeholder="propustná, hlinitá…" />
           </Field>
           <Field label="pH">
@@ -341,9 +393,11 @@ export default function PlantForm() {
           <Field label="Mrazuvzdornost (USDA)">
             <input inputMode="numeric" value={p.usdaZone ?? ''} onChange={(e) => set('usdaZone', num(e.target.value))} />
           </Field>
-          <Field label="Stanoviště (Lebensbereich)">
-            <input value={p.habitatCodes ?? ''} onChange={(e) => set('habitatCodes', e.target.value)} placeholder="Fr1–2, B1" />
-          </Field>
+          {!isWoody && (
+            <Field label="Stanoviště (Lebensbereich)">
+              <input value={p.habitatCodes ?? ''} onChange={(e) => set('habitatCodes', e.target.value)} placeholder="Fr1–2, B1" />
+            </Field>
+          )}
         </div>
       </section>
 
@@ -366,12 +420,6 @@ export default function PlantForm() {
         <section>
           <h2>Strom / keř</h2>
           <div className="fields">
-            <Field label="Výška v dospělosti (m)">
-              <input inputMode="decimal" value={p.tree?.heightM?.max ?? ''} onChange={(e) => setTree('heightM', { max: num(e.target.value) })} />
-            </Field>
-            <Field label="Šířka v dospělosti (m)">
-              <input inputMode="decimal" value={p.tree?.widthM?.max ?? ''} onChange={(e) => setTree('widthM', { max: num(e.target.value) })} />
-            </Field>
             <Field label="Tvar koruny">
               <input value={p.tree?.crownShape ?? ''} onChange={(e) => setTree('crownShape', e.target.value)} />
             </Field>
