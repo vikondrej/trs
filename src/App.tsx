@@ -45,7 +45,7 @@ export default function App() {
           </NavLink>
           <NavLink to="/moodboardy">
             <span className="badge"><IconMoodboard /></span>
-            Moodboardy
+            Palety
           </NavLink>
           <NavLink to="/nastaveni">
             <span className="badge"><IconSettings /></span>
