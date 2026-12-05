@@ -31,9 +31,9 @@ export const WOODY_CATEGORY_GROUPS = [
   {
     name: 'Skupina',
     items: [
-      'Okrasné', 'Ovocné', 'Jehličnaté', 'Stálezelené', 'Popínavé',
+      'Okrasné', 'Ovocné', 'Jehličnaté',
       'Domácí druh', 'Český kultivar', 'Pro včely', 'Nealergenní',
-      'Dekorativní plody', 'Jedlé plody', 'Dekorativní borka', 'Podzimní zbarvení', 'Barevné listy',
+      'Dekorativní plody', 'Jedlé plody', 'Dekorativní borka', 'Podzimní zbarvení',
     ],
   },
   {
@@ -47,7 +47,10 @@ export const WOODY_CATEGORY_GROUPS = [
       'Zamokřené půdy', 'Těžké jílovité půdy', 'Snáší zaplavení', 'Vápenité půdy', 'Kyselé půdy',
     ],
   },
-  { name: 'Koruna', items: ['Sloupovitá', 'Kulovitá', 'Převislá'] },
+  {
+    name: 'Koruna',
+    items: ['Sloupovitá', 'Kulovitá', 'Převislá', 'Oválná', 'Kuželovitá', 'Rozložitá', 'Deštníkovitá', 'Nepravidelná', 'Pyramidální'],
+  },
 ] as const
 export const WOODY_CATEGORIES = WOODY_CATEGORY_GROUPS.flatMap((g) => g.items)
 
