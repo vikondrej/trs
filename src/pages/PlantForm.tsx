@@ -346,7 +346,7 @@ export default function PlantForm() {
         {isWoody && p.type === 'strom' && (
           <p className="sizehint">
             Velikost: <strong>{treeSize(p) ?? '—'}</strong>
-            <small> (doplní se podle výšky a šířky koruny: malý do 8 m / 6 m, střední 8–16 m / 6–9 m, velký nad 16 m / 9 m)</small>
+            <small> (doplní se podle výšky a šířky koruny: malý do 8 m / 6 m, střední 8–16 m / 6–10 m, velký nad 16 m / 10 m)</small>
           </p>
         )}
         <span className="lbl">Barva květu</span>
