@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import PhotoImg from '../components/PhotoImg'
+import { exportSheetsPdf } from '../moodboard/pdf'
 import { db } from '../data/db'
 import { MONTHS, plantName, type Light, type Moisture, type Plant } from '../data/types'
 import {
@@ -141,6 +142,22 @@ export default function MoodboardPrint() {
   const plants = useLiveQuery(() => db.plants.toArray(), [])
   const wrap = useRef<HTMLDivElement>(null)
   const [zoom, setZoom] = useState(1)
+  const [progress, setProgress] = useState<string | null>(null)
+
+  async function savePdf() {
+    const el = wrap.current
+    if (!el || !mb) return
+    setProgress('')
+    try {
+      const sheets = Array.from(el.querySelectorAll<HTMLElement>('.mb-sheet'))
+      const name = `${(mb.name || 'moodboard').replace(/[\\/:*?"<>|]+/g, '-').trim()}.pdf`
+      await exportSheetsPdf(sheets, name, (d, t) => setProgress(`${d}/${t}`))
+    } catch (e) {
+      alert('PDF se nepodařilo vytvořit: ' + (e as Error).message)
+    } finally {
+      setProgress(null)
+    }
+  }
 
   useEffect(() => {
     const el = wrap.current
@@ -182,7 +199,10 @@ export default function MoodboardPrint() {
       <div className="mb-toolbar">
         <Link to={`/moodboardy/${mb.id}`} className="btn link">← Zpět</Link>
         <span className="meta">{sheets.length} {sheets.length === 1 ? 'strana' : sheets.length < 5 ? 'strany' : 'stran'} A3 na šířku</span>
-        <button className="btn primary" onClick={() => window.print()}>Tisk / uložit PDF</button>
+        <button className="btn" onClick={() => window.print()}>Tisk</button>
+        <button className="btn primary" disabled={progress !== null} onClick={savePdf}>
+          {progress === null ? 'Uložit PDF' : `Připravuji PDF… ${progress}`}
+        </button>
       </div>
       <div className="mb-sheets" ref={wrap} style={{ ['--mbzoom' as string]: zoom }}>
         {sheets}
