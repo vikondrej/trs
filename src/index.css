@@ -198,3 +198,15 @@ input[type='checkbox'] { width: 22px; min-height: 22px; accent-color: var(--gree
 .tone4 { background: var(--tag4-bg) !important; color: var(--tag4-fg) !important; border-color: transparent !important; }
 .catgroup small { display: block; color: var(--muted); font-size: 0.75rem; margin: 6px 0 4px; text-transform: uppercase; letter-spacing: 0.03em; }
 .brand { display: flex; align-items: center; gap: 12px; } .brand img { width: 40px; height: 40px; border-radius: 10px; display: block; }
+
+/* Neprůhledný pruh pod stavovým řádkem iPadu, aby pod ním neprosvítal posouvaný obsah */
+.app::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: env(safe-area-inset-top);
+  background: var(--bg);
+  z-index: 50;
+}
