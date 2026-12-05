@@ -197,3 +197,4 @@ input[type='checkbox'] { width: 22px; min-height: 22px; accent-color: var(--gree
 .tone3 { background: var(--tag3-bg) !important; color: var(--tag3-fg) !important; border-color: transparent !important; }
 .tone4 { background: var(--tag4-bg) !important; color: var(--tag4-fg) !important; border-color: transparent !important; }
 .catgroup small { display: block; color: var(--muted); font-size: 0.75rem; margin: 6px 0 4px; text-transform: uppercase; letter-spacing: 0.03em; }
+.brand { display: flex; align-items: center; gap: 12px; } .brand img { width: 40px; height: 40px; border-radius: 10px; display: block; }

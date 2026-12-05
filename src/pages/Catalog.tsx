@@ -59,7 +59,13 @@ export default function Catalog() {
   return (
     <div className="page">
       <header className="pagehead">
-        <h1>Katalog rostlin</h1>
+        <div className="brand">
+          <picture>
+            <source srcSet="./logo-dark.svg" media="(prefers-color-scheme: dark)" />
+            <img src="./logo-light.svg" alt="" />
+          </picture>
+          <h1>Katalog rostlin</h1>
+        </div>
         <Link className="btn primary" to="/rostlina/nova">
           + Přidat
         </Link>

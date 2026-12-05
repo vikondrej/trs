@@ -12,7 +12,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: false,
-      includeAssets: ['favicon.svg', 'icon-180.png', 'icon-192.png'],
+      includeAssets: ['favicon.svg', 'logo-light.svg', 'logo-dark.svg', 'icon-180.png', 'icon-192.png'],
       manifest: {
         name: 'Trvalky – katalog a plánovač záhonů',
         short_name: 'Trvalky',
