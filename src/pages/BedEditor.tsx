@@ -150,7 +150,6 @@ export default function BedEditor() {
             {w} × {h} m · {polygonArea(bed.shape).toFixed(1)} m² · {LIGHT_LABELS[bed.light]} · {MOISTURE_LABELS[bed.moisture]}
           </p>
         </div>
-        <Link className="btn" to="/zahony">Zpět</Link>
       </header>
 
       <div className="months">

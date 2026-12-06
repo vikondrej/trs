@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import PhotoImg from '../components/PhotoImg'
 import { exportSheetsPdf } from '../moodboard/pdf'
 import { db } from '../data/db'
@@ -198,7 +198,6 @@ export default function MoodboardPrint() {
   return (
     <div className="mb-print">
       <div className="mb-toolbar">
-        <Link to={`/moodboardy/${mb.id}`} className="btn link">← Zpět</Link>
         <span className="meta">{sheets.length} {sheets.length === 1 ? 'strana' : sheets.length < 5 ? 'strany' : 'stran'} A3 na šířku</span>
         <button className="btn" onClick={() => window.print()}>Tisk</button>
         <button className="btn primary" disabled={progress !== null} onClick={savePdf}>

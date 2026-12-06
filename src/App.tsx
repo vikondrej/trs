@@ -10,6 +10,7 @@ import Settings from './pages/Settings'
 import Moodboards from './pages/Moodboards'
 import MoodboardEditor from './pages/MoodboardEditor'
 import MoodboardPrint from './pages/MoodboardPrint'
+import { RouteBackFab } from './components/BackFab'
 import { IconLibrary, IconMoodboard, IconPlanner, IconSettings } from './components/Icons'
 
 export default function App() {
@@ -34,6 +35,7 @@ export default function App() {
             <Route path="/nastaveni" element={<Settings />} />
           </Routes>
         </main>
+        <RouteBackFab />
         <nav className="tabbar">
           <NavLink to="/" end>
             <span className="badge"><IconLibrary /></span>

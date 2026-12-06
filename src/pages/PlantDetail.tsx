@@ -56,7 +56,6 @@ export default function PlantDetail() {
 
   return (
     <div className="page detail">
-      <button className="btn link backlink" onClick={() => (window.history.length > 1 ? nav(-1) : nav('/'))}>← Zpět</button>
       <header className="pagehead">
         <div>
           <h1 className="sci">

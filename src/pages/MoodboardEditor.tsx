@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import PhotoImg from '../components/PhotoImg'
 import { db, deleteMoodboard, saveMoodboard } from '../data/db'
 import { PLANT_TYPE_LABELS, plantName, type Moodboard, type Plant, type PlantType } from '../data/types'
@@ -43,7 +43,6 @@ export default function MoodboardEditor() {
   return (
     <div className="page">
       <header className="pagehead">
-        <Link to="/moodboardy" className="btn link">← Moodboardy</Link>
         <button className="btn primary" disabled={!chosen.length} onClick={() => nav(`/moodboardy/${mb.id}/tisk`)}>
           Náhled a export
         </button>

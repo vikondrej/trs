@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import CatalogHome, { sectionFor } from './CatalogHome'
+import BackFab from '../components/BackFab'
 import Chips from '../components/Chips'
 import PhotoImg from '../components/PhotoImg'
 import { db } from '../data/db'
@@ -182,7 +183,6 @@ export default function Catalog() {
 
       {plants && !showHome && (
         <div className="crumbs">
-          <button className="btn link" onClick={goHome}>← Knihovna</button>
           <h2>
             {section?.label ?? (q.trim() ? `Hledání „${q.trim()}“` : 'Filtrované rostliny')}{' '}
             <span className="pcount">{list.length}</span>
@@ -199,6 +199,16 @@ export default function Catalog() {
         <p className="empty">
           {plants.length ? 'Žádná rostlina neodpovídá filtrům.' : 'Knihovna je zatím prázdná. Přidej první rostlinu.'}
         </p>
+      )}
+
+      {(showFilters || !showHome) && (
+        <BackFab
+          onClick={() => {
+            if (showFilters) setShowFilters(false)
+            else if (section) window.history.back()
+            else goHome()
+          }}
+        />
       )}
 
       {!showHome && <div className="grid plantgrid">
