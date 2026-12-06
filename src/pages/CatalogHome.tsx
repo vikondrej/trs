@@ -91,6 +91,7 @@ const PICKS_ROWS = 2
 
 /** Výběry společné pro trvalky i dřeviny (na hlavní stránce knihovny). */
 const SHARED_PICKS: string[] = [
+  'Klimastrom',
   ...CATEGORIES.filter((c) => (WOODY_CATEGORIES as readonly string[]).includes(c)),
   'Pro opylovače',
   'Suchomilné rostliny',
@@ -190,7 +191,7 @@ export default function CatalogHome({ plants, open }: { plants: Plant[]; open: (
     return { s: sectionFor(`c:${c}`)!, n: list.length, list }
   })
     .filter((x) => x.n)
-    .sort((a, b) => b.n - a.n)
+    .sort((a, b) => (a.s.key === 'c:Klimastrom' ? -1 : b.s.key === 'c:Klimastrom' ? 1 : b.n - a.n))
   const sites = SITE_SECTIONS.map((s) => ({ s, n: plants.filter(s.match).length }))
   const favs = plants.filter((p) => p.favorite).sort((a, b) => plantName(a).localeCompare(plantName(b), 'cs'))
 
