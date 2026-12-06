@@ -54,11 +54,9 @@ const druhu = (n: number) => `${n} ${n === 1 ? 'druh' : n >= 2 && n <= 4 ? 'druh
 
 const TYPE_SECTIONS: Section[] = [
   { key: 't:trvalka', label: 'Trvalky', match: (p) => p.type === 'trvalka' },
-  { key: 'c:Okrasné trávy', label: 'Okrasné trávy', match: (p) => !!p.categories?.includes('Okrasné trávy') },
-  { key: 't:ker', label: 'Keře', match: (p) => p.type === 'ker' },
   { key: 't:strom', label: 'Stromy', match: (p) => p.type === 'strom' },
-  { key: 'c:Jehličnaté', label: 'Jehličnany', match: (p) => !!p.categories?.includes('Jehličnaté') },
-  { key: 't:popinava', label: 'Popínavé', match: (p) => p.type === 'popinava' },
+  { key: 't:ker', label: 'Keře', match: (p) => p.type === 'ker' },
+  { key: 't:popinava', label: 'Popínavé rostliny', match: (p) => p.type === 'popinava' },
   { key: 't:jina', label: 'Ostatní', match: (p) => p.type === 'jina' },
 ]
 
@@ -130,11 +128,10 @@ export default function CatalogHome({ plants, open }: { plants: Plant[]; open: (
     return () => ro.disconnect()
   }, [])
   const shown = cols * PICKS_ROWS
-  const types = TYPE_SECTIONS.map((s) => ({ s, list: plants.filter(s.match) })).filter((x) => x.list.length)
+  const types = TYPE_SECTIONS.map((s) => ({ s, list: plants.filter(s.match) })).filter((x) => x.list.length || x.s.key !== 't:jina')
   const counts = new Map<string, number>()
   for (const p of plants) for (const c of p.categories ?? []) counts.set(c, (counts.get(c) ?? 0) + 1)
   const picks = [...counts.entries()]
-    .filter(([c]) => c !== 'Okrasné trávy' && c !== 'Jehličnaté')
     .sort((a, b) => (a[0] === 'Klimastrom' ? -1 : b[0] === 'Klimastrom' ? 1 : b[1] - a[1] || a[0].localeCompare(b[0], 'cs')))
     .map(([c, n]) => ({ s: sectionFor(`c:${c}`)!, n, list: plants.filter((p) => p.categories?.includes(c as never)) }))
   const sites = SITE_SECTIONS.map((s) => ({ s, n: plants.filter(s.match).length }))

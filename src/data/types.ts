@@ -7,7 +7,7 @@ export const PLANT_TYPE_LABELS: Record<PlantType, string> = {
   trvalka: 'trvalka',
   strom: 'strom',
   ker: 'keř',
-  popinava: 'popínavá',
+  popinava: 'popínavka',
   jina: 'jiná',
 }
 
