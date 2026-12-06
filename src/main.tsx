@@ -5,6 +5,7 @@ import { applyTheme } from './theme'
 
 applyTheme()
 import App from './App.tsx'
+import { installKeyboardFix } from './keyboardFix'
 import { startSync } from './data/sync'
 import { registerSW } from 'virtual:pwa-register'
 
@@ -26,6 +27,7 @@ registerSW({
   },
 })
 
+installKeyboardFix()
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

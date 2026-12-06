@@ -339,3 +339,4 @@ input[type='checkbox'] { width: 22px; min-height: 22px; accent-color: var(--gree
 .wordmark .wm-sub { font-size: 11.2px; color: var(--muted); margin-top: 4px; white-space: nowrap; }
 .apphead { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
 .apphead .brand img { width: 54px; height: 54px; border-radius: 13px; }
+html.field-focus .tabbar { display: none; }
