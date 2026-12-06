@@ -26,7 +26,8 @@ const TYPE_STYLE: Record<string, { tone: string; sub: string }> = {
   'c:Jehličnaté': { tone: 'navy', sub: 'stálezelená kostra' },
   't:jina': { tone: 'ink', sub: 'letničky a další' },
 }
-const PASTELS = ['p-yellow', 'p-green', 'p-blue', 'p-peach', 'p-pink', 'p-white', 'p-mint', 'p-lilac']
+/** Barevné schéma malých dlaždic: 'c' = odstíny zelené, 'd' = krémové */
+const SCHEME: 'c' | 'd' = 'd'
 
 function Arrow() {
   return (
@@ -126,7 +127,7 @@ export default function CatalogHome({ plants, open }: { plants: Plant[]; open: (
   const favs = plants.filter((p) => p.favorite).sort((a, b) => plantName(a).localeCompare(plantName(b), 'cs'))
 
   return (
-    <div className="cathome">
+    <div className={`cathome sc-${SCHEME}`}>
       <section className="homesec">
         <h2>Podle typu</h2>
         <div className="typetiles">
@@ -161,7 +162,7 @@ export default function CatalogHome({ plants, open }: { plants: Plant[]; open: (
             {(allPicks ? picks : picks.slice(0, PICKS_SHOWN)).map(({ s, n, list }, i) => {
               const ph = cover(list)
               return (
-                <button key={s.key} className={`picktile ${s.key === 'c:Klimastrom' ? 'klima' : PASTELS[i % PASTELS.length]}`} onClick={() => open(s.key)}>
+                <button key={s.key} className={`picktile ${s.key === 'c:Klimastrom' ? 'klima' : `pk-${i % 5}`}`} onClick={() => open(s.key)}>
                   <span className="ptext">
                     <span className="plabel">{s.label}</span>
                     <span className="pcount">{druhu(n)}</span>
@@ -183,7 +184,7 @@ export default function CatalogHome({ plants, open }: { plants: Plant[]; open: (
         <h2>Podle stanoviště</h2>
         <div className="picktiles">
           {sites.map(({ s, n }) => (
-            <button key={s.key} className={`picktile site ${s.key.startsWith('l:') ? 'p-yellow' : 'p-blue'}`} disabled={!n} onClick={() => open(s.key)}>
+            <button key={s.key} className={`picktile site pk-${s.key.startsWith('l:') ? 1 : 2}`} disabled={!n} onClick={() => open(s.key)}>
               <span className="ptext">
                 <span className="plabel">{s.label}</span>
                 <span className="pcount">{druhu(n)}</span>
