@@ -418,7 +418,7 @@ export default function PlantForm() {
 
       {isWoody && (
         <section>
-          <h2>{p.type === 'popinava' ? 'Popínavá rostlina' : 'Strom / keř'}</h2>
+          <h2>{p.type === 'popinava' ? 'Popínavka' : 'Strom / keř'}</h2>
           <div className="fields">
             <Field label="Tvar koruny">
               <input value={p.tree?.crownShape ?? ''} onChange={(e) => setTree('crownShape', e.target.value)} />

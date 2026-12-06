@@ -6,7 +6,7 @@ export const ROWS_PER_PALETTE = 32
 export const GROUPS: { type: PlantType; label: string; title: string }[] = [
   { type: 'trvalka', label: 'Trvalky', title: 'Navrhovaný sortiment trvalek' },
   { type: 'ker', label: 'Keře', title: 'Navrhovaný sortiment keřů' },
-  { type: 'popinava', label: 'Popínavé', title: 'Navrhovaný sortiment popínavých rostlin' },
+  { type: 'popinava', label: 'Popínavky', title: 'Navrhovaný sortiment popínavek' },
   { type: 'strom', label: 'Stromy', title: 'Navrhovaný sortiment stromů' },
   { type: 'jina', label: 'Ostatní', title: 'Navrhovaný sortiment ostatních rostlin' },
 ]

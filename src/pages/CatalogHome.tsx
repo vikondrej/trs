@@ -56,7 +56,7 @@ const TYPE_SECTIONS: Section[] = [
   { key: 't:trvalka', label: 'Trvalky', match: (p) => p.type === 'trvalka' },
   { key: 't:strom', label: 'Stromy', match: (p) => p.type === 'strom' },
   { key: 't:ker', label: 'Keře', match: (p) => p.type === 'ker' },
-  { key: 't:popinava', label: 'Popínavé rostliny', match: (p) => p.type === 'popinava' },
+  { key: 't:popinava', label: 'Popínavky', match: (p) => p.type === 'popinava' },
   { key: 't:jina', label: 'Ostatní', match: (p) => p.type === 'jina' },
 ]
 
