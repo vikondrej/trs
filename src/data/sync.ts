@@ -46,11 +46,22 @@ async function uploadPhotos(uid: string, p: Plant): Promise<Plant> {
   const photos: Photo[] = []
   for (const ph of p.photos) {
     if (ph.blob && !ph.storagePath) {
+      // Prázdný soubor (na iPadu se fotka v úložišti prohlížeče někdy ztratí) nenahráváme.
+      if (!ph.blob.size) {
+        console.warn('Fotka bez obsahu, přeskakuji', p.id, ph.id)
+        photos.push(ph)
+        continue
+      }
       const path = `${uid}/${ph.id}`
       const { error } = await supabase.storage
         .from('photos')
         .upload(path, ph.blob, { upsert: true, contentType: ph.blob.type || 'image/jpeg' })
-      if (error) throw error
+      if (error) {
+        // Chyba jedné fotky nezastaví synchronizaci ostatních dat; zkusí se znovu příště.
+        console.warn('Nahrání fotky selhalo', p.id, ph.id, error)
+        photos.push(ph)
+        continue
+      }
       photos.push({ ...ph, storagePath: path })
       changed = true
     } else photos.push(ph)
