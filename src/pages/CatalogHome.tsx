@@ -117,44 +117,44 @@ export function typePicks(typeKey: string, plants: Plant[]): PickItem[] {
 export function PickTiles({ items, open }: { items: PickItem[]; open: (key: string) => void }) {
   const [all, setAll] = useState(false)
   const grid = useRef<HTMLDivElement>(null)
-  const [cols, setCols] = useState(3)
+  const [cut, setCut] = useState<{ height: number; hidden: number }>({ height: 0, hidden: 0 })
   useEffect(() => {
     const el = grid.current
     if (!el) return
-    const measure = () => setCols(Math.max(1, getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean).length))
+    const measure = () => {
+      const kids = [...el.children] as HTMLElement[]
+      if (!kids.length) return
+      const tops = [...new Set(kids.map((k) => k.offsetTop))].sort((a, b) => a - b)
+      if (tops.length <= PICKS_ROWS) return setCut({ height: 0, hidden: 0 })
+      const limit = tops[PICKS_ROWS]
+      setCut({ height: limit - tops[0] - 8, hidden: kids.filter((k) => k.offsetTop >= limit).length })
+    }
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(el)
     return () => ro.disconnect()
-  }, [])
-  const shown = cols * PICKS_ROWS
+  }, [items.length])
+  const collapsed = !all && cut.hidden > 0
   return (
     <>
-      <div className="picktiles" ref={grid}>
-        {(all ? items : items.slice(0, shown)).map(({ s, n, list }, i) => {
-          const ph = cover(list)
-          return (
-            <button key={s.key} className={`picktile ${s.key.endsWith('c:Klimastrom') ? 'klima' : `pk-${i % 5}`}`} onClick={() => open(s.key)}>
-              <span className="ptext">
-                <span className="plabel">{s.label}</span>
-                <span className="pcount">{druhu(n)}</span>
-              </span>
-              <span className="pcircle">{ph ? <PhotoImg photo={ph} /> : null}</span>
-            </button>
-          )
-        })}
+      <div className={`picktiles${collapsed ? ' collapsed' : ''}`} ref={grid} style={collapsed ? { maxHeight: cut.height } : undefined}>
+        {items.map(({ s, n }, i) => (
+          <button key={s.key} className={`picktile ${s.key.endsWith('c:Klimastrom') ? 'klima' : `pk-${i % 5}`}`} onClick={() => open(s.key)}>
+            <span className="ptext">
+              <span className="plabel">{s.label}</span>
+              <span className="pcount">{druhu(n)}</span>
+            </span>
+          </button>
+        ))}
       </div>
-      {items.length > shown && (
+      {cut.hidden > 0 && (
         <button className="btn link morepicks" onClick={() => setAll((v) => !v)}>
-          {all ? 'Méně' : `Další výběry (${items.length - shown})`}
+          {all ? 'Méně' : `Další výběry (${cut.hidden})`}
         </button>
       )}
     </>
   )
 }
-
-const cover = (list: Plant[]) =>
-  [...list].sort((a, b) => b.updatedAt - a.updatedAt).find((p) => p.photos[0])?.photos[0]
 
 function SiteIcon({ k }: { k: string }) {
   const c = 'currentColor'
@@ -239,7 +239,7 @@ export default function CatalogHome({ plants, open }: { plants: Plant[]; open: (
                 <span className="plabel">{s.label}</span>
                 <span className="pcount">{druhu(n)}</span>
               </span>
-              <span className="pcircle"><SiteIcon k={s.key} /></span>
+              <span className="picon"><SiteIcon k={s.key} /></span>
             </button>
           ))}
         </div>
