@@ -48,6 +48,53 @@ const notify = () => changeListeners.forEach((fn) => fn())
 
 export const newId = () => crypto.randomUUID()
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+export const isUuid = (id: string) => UUID_RE.test(id)
+
+/** Stálé UUID (v5) z textového ID, např. „pereny-…“ z importních souborů.
+ *  Synchronizace vyžaduje UUID; stejné textové ID dá vždy stejné UUID, takže opakovaný import nic nezdvojí. */
+export async function stableUuid(text: string): Promise<string> {
+  const ns = '6ba7b8119dad11d180b400c04fd430c8'.match(/../g)!.map((h) => parseInt(h, 16))
+  const name = new TextEncoder().encode('trs:' + text)
+  const buf = new Uint8Array(ns.length + name.length)
+  buf.set(ns)
+  buf.set(name, ns.length)
+  const b = new Uint8Array(await crypto.subtle.digest('SHA-1', buf)).slice(0, 16)
+  b[6] = (b[6] & 0x0f) | 0x50
+  b[8] = (b[8] & 0x3f) | 0x80
+  const h = [...b].map((x) => x.toString(16).padStart(2, '0')).join('')
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`
+}
+
+/** Převede záznamy s ne-UUID ID (z dřívějšího importu) na stálá UUID. */
+export async function fixNonUuidIds(): Promise<number> {
+  const bad = (await db.plants.toArray()).filter((p) => !isUuid(p.id))
+  if (!bad.length) return 0
+  const map = new Map<string, string>()
+  for (const p of bad) map.set(p.id, await stableUuid(p.id))
+  await db.transaction('rw', [db.plants, db.plantings, db.moodboards], async () => {
+    for (const p of bad) {
+      const id = map.get(p.id)!
+      if (!(await db.plants.get(id))) await db.plants.put({ ...p, id })
+      await db.plants.delete(p.id)
+    }
+    await db.plantings.toCollection().modify((pl) => {
+      if (map.has(pl.plantId)) {
+        pl.plantId = map.get(pl.plantId)!
+        pl.updatedAt = Date.now()
+      }
+    })
+    await db.moodboards.toCollection().modify((m) => {
+      if (m.plantIds?.some((x) => map.has(x))) {
+        m.plantIds = m.plantIds.map((x) => map.get(x) ?? x)
+        m.updatedAt = Date.now()
+      }
+    })
+  })
+  notify()
+  return bad.length
+}
+
 export async function savePlant(p: Plant) {
   await db.plants.put({ ...p, updatedAt: Date.now() })
   notify()
@@ -148,6 +195,20 @@ export async function exportBackup(): Promise<Blob> {
 export async function importBackup(file: File): Promise<number> {
   const data = JSON.parse(await file.text()) as Backup
   if (data.app !== 'trvalky') throw new Error('Soubor není záloha aplikace TRS.')
+  // Synchronizace vyžaduje UUID: textová ID převedeme na stálá UUID ještě před transakcí.
+  const idMap = new Map<string, string>()
+  for (const rows of [data.plants, data.beds, data.plantings, data.moodboards ?? []] as { id: string }[][])
+    for (const r of rows) if (!isUuid(r.id) && !idMap.has(r.id)) idMap.set(r.id, await stableUuid(r.id))
+  if (idMap.size) {
+    const fix = (id: string) => idMap.get(id) ?? id
+    for (const rows of [data.plants, data.beds, data.plantings, data.moodboards ?? []] as { id: string }[][])
+      for (const r of rows) r.id = fix(r.id)
+    for (const pl of data.plantings) {
+      pl.plantId = fix(pl.plantId)
+      pl.bedId = fix(pl.bedId)
+    }
+    for (const m of data.moodboards ?? []) m.plantIds = m.plantIds.map(fix)
+  }
   let n = 0
   await db.transaction('rw', [db.plants, db.beds, db.plantings, db.moodboards], async () => {
     for (const [table, rows] of [

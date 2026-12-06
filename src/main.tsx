@@ -7,9 +7,12 @@ applyTheme()
 import App from './App.tsx'
 import { installKeyboardFix } from './keyboardFix'
 import { startSync } from './data/sync'
+import { fixNonUuidIds } from './data/db'
 import { registerSW } from 'virtual:pwa-register'
 
-startSync()
+fixNonUuidIds()
+  .catch(() => {})
+  .finally(() => startSync())
 
 // Hledání nové verze: při startu, při návratu do aplikace a každých 10 minut.
 // autoUpdate novou verzi hned aktivuje a stránku znovu načte.
