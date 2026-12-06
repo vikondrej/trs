@@ -339,3 +339,43 @@ input[type='checkbox'] { width: 22px; min-height: 22px; accent-color: var(--gree
 .wordmark .wm-sub { font-size: 11.2px; color: var(--muted); margin-top: 4px; white-space: nowrap; }
 .apphead { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
 .apphead .brand img { width: 54px; height: 54px; border-radius: 13px; }
+/* Úvod knihovny */
+.cathome { display: flex; flex-direction: column; gap: 22px; margin-top: 6px; }
+.homesec h2 { font-size: 1.05rem; font-weight: 700; margin: 0 0 10px; }
+.typetiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(180px, 42vw), 1fr)); gap: 12px; }
+.typetile { position: relative; aspect-ratio: 4 / 3; border: 0; padding: 0; border-radius: 16px; overflow: hidden; background: var(--accent-soft); cursor: pointer; text-align: left; font: inherit; color: #fff; }
+.typetile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.typetile::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.6), rgba(0,0,0,0) 60%); }
+.typetile .tempty { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2.4rem; }
+.typetile .tlabel { position: absolute; left: 14px; bottom: 12px; z-index: 1; font-weight: 700; font-size: 1.2rem; }
+.typetile .tcount { position: absolute; right: 12px; bottom: 12px; z-index: 1; font-size: .85rem; font-weight: 600; background: rgba(255,255,255,.25); backdrop-filter: blur(4px); padding: 2px 9px; border-radius: 999px; }
+.typetile.all { background: var(--ink); color: var(--bg); }
+.typetile.all::after { display: none; }
+.typetile.all .tlabel { font-size: 1.6rem; }
+.typetile.all .tcount { background: rgba(127,127,127,.25); }
+.picktiles, .sitetiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 44vw), 1fr)); gap: 8px; }
+.picktile, .sitetile { display: flex; align-items: center; gap: 10px; padding: 6px 12px 6px 6px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; cursor: pointer; text-align: left; min-height: 50px; }
+.sitetile { padding-left: 12px; }
+.sitetile:disabled { opacity: .4; cursor: default; }
+.picktile .pthumb { width: 38px; height: 38px; border-radius: 9px; overflow: hidden; background: var(--accent-soft); flex: none; }
+.picktile .pthumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.plabel { flex: 1; font-weight: 600; font-size: .95rem; }
+.pcount { color: var(--muted); font-size: .85rem; }
+.picktile.klima { border-color: #ff4f1f; }
+.picktile.klima .plabel { color: #ff4f1f; }
+.hrow { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+.minicard { flex: none; width: 128px; scroll-snap-align: start; color: inherit; text-decoration: none; display: flex; flex-direction: column; gap: 2px; }
+.minicard .mthumb { width: 128px; height: 128px; border-radius: 12px; overflow: hidden; background: var(--accent-soft); display: grid; place-items: center; font-size: 1.8rem; margin-bottom: 4px; }
+.minicard .mthumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.minicard strong { font-size: .82rem; line-height: 1.2; }
+.minicard small { color: var(--muted); font-size: .78rem; }
+.crumbs { display: flex; align-items: center; gap: 10px; margin: 2px 0 12px; flex-wrap: wrap; }
+.crumbs .btn.link { padding-left: 0; }
+.crumbs h2 { margin: 0; font-size: 1.25rem; flex: 1; }
+.crumbs select { width: auto; }
+.tile .favstar { position: absolute; top: 8px; right: 8px; background: rgba(255,255,255,.9); color: #e0a400; border-radius: 999px; width: 26px; height: 26px; display: grid; place-items: center; font-size: 15px; z-index: 1; }
+.tile { position: relative; }
+.starbtn { background: none; border: 0; font-size: 1.6rem; line-height: 1; cursor: pointer; color: var(--muted); padding: 4px 6px; }
+.starbtn.on { color: #e0a400; }
+.backlink { padding-left: 0; margin-bottom: 4px; }
+.morepicks { margin-top: 6px; padding-left: 0; }

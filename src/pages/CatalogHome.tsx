@@ -1,0 +1,159 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import PhotoImg from '../components/PhotoImg'
+import { lc, plantName, type Plant } from '../data/types'
+
+export interface Section {
+  key: string
+  label: string
+  match: (p: Plant) => boolean
+}
+
+const lightIs = (p: Plant, l: string) => p.light.includes(l as never) || (l === 'slunce' && p.light.includes('snasi_slunce'))
+const woody = (p: Plant) => p.type === 'strom' || p.type === 'ker'
+const moistIs = (p: Plant, m: 'sucha' | 'cerstva' | 'vlhka') =>
+  m === 'sucha'
+    ? p.moisture.includes('sucha') || (woody(p) && p.tree?.water === 'malo')
+    : m === 'cerstva'
+      ? p.moisture.includes('cerstva') || (woody(p) && p.tree?.water === 'stredne')
+      : p.moisture.includes('vlhka') || p.moisture.includes('mokra') || (woody(p) && p.tree?.water === 'hodne')
+
+const TYPE_SECTIONS: Section[] = [
+  { key: 't:trvalka', label: 'Trvalky', match: (p) => p.type === 'trvalka' },
+  { key: 'c:Okrasné trávy', label: 'Okrasné trávy', match: (p) => !!p.categories?.includes('Okrasné trávy') },
+  { key: 't:ker', label: 'Keře', match: (p) => p.type === 'ker' },
+  { key: 't:strom', label: 'Stromy', match: (p) => p.type === 'strom' },
+  { key: 'c:Jehličnaté', label: 'Jehličnany', match: (p) => !!p.categories?.includes('Jehličnaté') },
+  { key: 't:jina', label: 'Ostatní', match: (p) => p.type === 'jina' },
+]
+
+const SITE_SECTIONS: Section[] = [
+  { key: 'l:slunce', label: 'slunce', match: (p) => lightIs(p, 'slunce') },
+  { key: 'l:polostin', label: 'polostín', match: (p) => lightIs(p, 'polostin') },
+  { key: 'l:stin', label: 'stín', match: (p) => lightIs(p, 'stin') },
+  { key: 'm:sucha', label: 'sucho', match: (p) => moistIs(p, 'sucha') },
+  { key: 'm:cerstva', label: 'čerstvá půda', match: (p) => moistIs(p, 'cerstva') },
+  { key: 'm:vlhka', label: 'vlhko', match: (p) => moistIs(p, 'vlhka') },
+]
+
+/** Najde sekci podle klíče z adresy (?k=…). */
+export function sectionFor(key: string): Section | undefined {
+  if (key === 'vse') return { key, label: 'Všechny rostliny', match: () => true }
+  if (key === 'fav') return { key, label: 'Oblíbené', match: (p) => !!p.favorite }
+  const s = [...TYPE_SECTIONS, ...SITE_SECTIONS].find((x) => x.key === key)
+  if (s) return key.startsWith('l:') || key.startsWith('m:') ? { ...s, label: `Stanoviště: ${s.label}` } : s
+  if (key.startsWith('c:')) {
+    const c = key.slice(2)
+    return { key, label: `#${lc(c)}`, match: (p) => !!p.categories?.includes(c as never) }
+  }
+  return undefined
+}
+
+const PICKS_SHOWN = 12
+
+const cover = (list: Plant[]) =>
+  [...list].sort((a, b) => b.updatedAt - a.updatedAt).find((p) => p.photos[0])?.photos[0]
+
+function SiteIcon({ k }: { k: string }) {
+  const c = 'currentColor'
+  if (k === 'l:slunce') return <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="5" fill={c} /><g stroke={c} strokeWidth="2" strokeLinecap="round">{[0, 45, 90, 135, 180, 225, 270, 315].map((a) => <line key={a} x1="12" y1="2.5" x2="12" y2="4.5" transform={`rotate(${a} 12 12)`} />)}</g></svg>
+  if (k === 'l:polostin') return <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="7" fill="none" stroke={c} strokeWidth="2" /><path d="M12 5a7 7 0 0 1 0 14z" fill={c} /></svg>
+  if (k === 'l:stin') return <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="7" fill="none" stroke={c} strokeWidth="2" /></svg>
+  const n = k === 'm:sucha' ? 1 : k === 'm:cerstva' ? 2 : 3
+  return <svg viewBox="0 0 30 24" width="26" height="22">{[0, 1, 2].map((i) => <path key={i} d={`M${5 + i * 10} 5c3 4 4 6 4 8a4 4 0 0 1-8 0c0-2 1-4 4-8z`} fill={i < n ? c : 'none'} stroke={c} strokeWidth="1.6" />)}</svg>
+}
+
+function MiniRow({ title, plants }: { title: string; plants: Plant[] }) {
+  if (!plants.length) return null
+  return (
+    <section className="homesec">
+      <h2>{title}</h2>
+      <div className="hrow">
+        {plants.map((p) => (
+          <Link key={p.id} to={`/rostlina/${p.id}`} className="minicard">
+            <div className="mthumb">{p.photos[0] ? <PhotoImg photo={p.photos[0]} /> : <span>🌱</span>}</div>
+            <strong className="sci">{plantName(p)}</strong>
+            {p.czechName && <small>{p.czechName}</small>}
+          </Link>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+export default function CatalogHome({ plants, open }: { plants: Plant[]; open: (key: string) => void }) {
+  const [allPicks, setAllPicks] = useState(false)
+  const types = TYPE_SECTIONS.map((s) => ({ s, list: plants.filter(s.match) })).filter((x) => x.list.length)
+  const counts = new Map<string, number>()
+  for (const p of plants) for (const c of p.categories ?? []) counts.set(c, (counts.get(c) ?? 0) + 1)
+  const picks = [...counts.entries()]
+    .filter(([c]) => c !== 'Okrasné trávy' && c !== 'Jehličnaté')
+    .sort((a, b) => (a[0] === 'Klimastrom' ? -1 : b[0] === 'Klimastrom' ? 1 : b[1] - a[1] || a[0].localeCompare(b[0], 'cs')))
+    .map(([c, n]) => ({ s: sectionFor(`c:${c}`)!, n, list: plants.filter((p) => p.categories?.includes(c as never)) }))
+  const sites = SITE_SECTIONS.map((s) => ({ s, n: plants.filter(s.match).length }))
+  const recent = [...plants].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 10)
+  const favs = plants.filter((p) => p.favorite).sort((a, b) => plantName(a).localeCompare(plantName(b), 'cs'))
+
+  return (
+    <div className="cathome">
+      <section className="homesec">
+        <h2>Podle typu</h2>
+        <div className="typetiles">
+          <button className="typetile all" onClick={() => open('vse')}>
+            <span className="tlabel">Vše</span>
+            <span className="tcount">{plants.length}</span>
+          </button>
+          {types.map(({ s, list }) => {
+            const ph = cover(list)
+            return (
+              <button key={s.key} className="typetile" onClick={() => open(s.key)}>
+                {ph ? <PhotoImg photo={ph} /> : <span className="tempty">🌱</span>}
+                <span className="tlabel">{s.label}</span>
+                <span className="tcount">{list.length}</span>
+              </button>
+            )
+          })}
+        </div>
+      </section>
+
+      <MiniRow title="★ Oblíbené" plants={favs} />
+      <MiniRow title="Naposledy upravené" plants={recent} />
+
+      {picks.length > 0 && (
+        <section className="homesec">
+          <h2>Výběry</h2>
+          <div className="picktiles">
+            {(allPicks ? picks : picks.slice(0, PICKS_SHOWN)).map(({ s, n, list }) => {
+              const ph = cover(list)
+              return (
+                <button key={s.key} className={`picktile${s.key === 'c:Klimastrom' ? ' klima' : ''}`} onClick={() => open(s.key)}>
+                  <span className="pthumb">{ph ? <PhotoImg photo={ph} /> : null}</span>
+                  <span className="plabel">{s.label}</span>
+                  <span className="pcount">{n}</span>
+                </button>
+              )
+            })}
+          </div>
+          {picks.length > PICKS_SHOWN && (
+            <button className="btn link morepicks" onClick={() => setAllPicks((v) => !v)}>
+              {allPicks ? 'Méně' : `Další výběry (${picks.length - PICKS_SHOWN})`}
+            </button>
+          )}
+        </section>
+      )}
+
+      <section className="homesec">
+        <h2>Podle stanoviště</h2>
+        <div className="sitetiles">
+          {sites.map(({ s, n }) => (
+            <button key={s.key} className="sitetile" disabled={!n} onClick={() => open(s.key)}>
+              <SiteIcon k={s.key} />
+              <span className="plabel">{s.label}</span>
+              <span className="pcount">{n}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+    </div>
+  )
+}
