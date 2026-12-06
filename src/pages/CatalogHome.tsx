@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import PhotoImg from '../components/PhotoImg'
-import { isWoodyType, lc, plantName, type Plant } from '../data/types'
+import { CATEGORIES, WOODY_CATEGORIES, hasCategory, isWoodyType, lc, plantName, type Plant } from '../data/types'
 
 export interface Section {
   key: string
@@ -71,18 +71,87 @@ const SITE_SECTIONS: Section[] = [
 
 /** Najde sekci podle klíče z adresy (?k=…). */
 export function sectionFor(key: string): Section | undefined {
+  if (key.includes('/')) {
+    const parts = key.split('/').map(sectionFor)
+    if (parts.some((x) => !x)) return undefined
+    return { key, label: parts.map((x) => x!.label).join(' · '), match: (p) => parts.every((x) => x!.match(p)) }
+  }
   if (key === 'vse') return { key, label: 'Všechny rostliny', match: () => true }
   if (key === 'fav') return { key, label: 'Oblíbené', match: (p) => !!p.favorite }
   const s = [...TYPE_SECTIONS, ...SITE_SECTIONS].find((x) => x.key === key)
   if (s) return key.startsWith('l:') || key.startsWith('m:') ? { ...s, label: `Stanoviště: ${s.label}` } : s
   if (key.startsWith('c:')) {
     const c = key.slice(2)
-    return { key, label: `#${lc(c)}`, match: (p) => !!p.categories?.includes(c as never) }
+    return { key, label: `#${lc(c)}`, match: (p) => hasCategory(p, c) }
   }
   return undefined
 }
 
 const PICKS_ROWS = 2
+
+/** Výběry společné pro trvalky i dřeviny (na hlavní stránce knihovny). */
+const SHARED_PICKS: string[] = [
+  ...CATEGORIES.filter((c) => (WOODY_CATEGORIES as readonly string[]).includes(c)),
+  'Pro opylovače',
+  'Suchomilné rostliny',
+]
+
+export type PickItem = { s: Section; n: number; list: Plant[] }
+
+/** Výběry uvnitř typu (Trvalky, Stromy…): kategorie, které rostliny daného typu mají. */
+export function typePicks(typeKey: string, plants: Plant[]): PickItem[] {
+  const t = sectionFor(typeKey)
+  if (!t) return []
+  const inType = plants.filter(t.match)
+  const counts = new Map<string, number>()
+  for (const p of inType) for (const c of p.categories ?? []) counts.set(c, (counts.get(c) ?? 0) + 1)
+  return [...counts.entries()]
+    .sort((a, b) => (a[0] === 'Klimastrom' ? -1 : b[0] === 'Klimastrom' ? 1 : b[1] - a[1] || a[0].localeCompare(b[0], 'cs')))
+    .map(([c, n]) => ({
+      s: { ...sectionFor(`${typeKey}/c:${c}`)!, label: `#${lc(c)}` },
+      n,
+      list: inType.filter((p) => p.categories?.includes(c as never)),
+    }))
+}
+
+export function PickTiles({ items, open }: { items: PickItem[]; open: (key: string) => void }) {
+  const [all, setAll] = useState(false)
+  const grid = useRef<HTMLDivElement>(null)
+  const [cols, setCols] = useState(3)
+  useEffect(() => {
+    const el = grid.current
+    if (!el) return
+    const measure = () => setCols(Math.max(1, getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean).length))
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const shown = cols * PICKS_ROWS
+  return (
+    <>
+      <div className="picktiles" ref={grid}>
+        {(all ? items : items.slice(0, shown)).map(({ s, n, list }, i) => {
+          const ph = cover(list)
+          return (
+            <button key={s.key} className={`picktile ${s.key.endsWith('c:Klimastrom') ? 'klima' : `pk-${i % 5}`}`} onClick={() => open(s.key)}>
+              <span className="ptext">
+                <span className="plabel">{s.label}</span>
+                <span className="pcount">{druhu(n)}</span>
+              </span>
+              <span className="pcircle">{ph ? <PhotoImg photo={ph} /> : null}</span>
+            </button>
+          )
+        })}
+      </div>
+      {items.length > shown && (
+        <button className="btn link morepicks" onClick={() => setAll((v) => !v)}>
+          {all ? 'Méně' : `Další výběry (${items.length - shown})`}
+        </button>
+      )}
+    </>
+  )
+}
 
 const cover = (list: Plant[]) =>
   [...list].sort((a, b) => b.updatedAt - a.updatedAt).find((p) => p.photos[0])?.photos[0]
@@ -115,25 +184,13 @@ function MiniRow({ title, plants }: { title: string; plants: Plant[] }) {
 }
 
 export default function CatalogHome({ plants, open }: { plants: Plant[]; open: (key: string) => void }) {
-  const [allPicks, setAllPicks] = useState(false)
-  const pickGrid = useRef<HTMLDivElement>(null)
-  const [cols, setCols] = useState(3)
-  useEffect(() => {
-    const el = pickGrid.current
-    if (!el) return
-    const measure = () => setCols(Math.max(1, getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean).length))
-    measure()
-    const ro = new ResizeObserver(measure)
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
-  const shown = cols * PICKS_ROWS
   const types = TYPE_SECTIONS.map((s) => ({ s, list: plants.filter(s.match) })).filter((x) => x.list.length || x.s.key !== 't:jina')
-  const counts = new Map<string, number>()
-  for (const p of plants) for (const c of p.categories ?? []) counts.set(c, (counts.get(c) ?? 0) + 1)
-  const picks = [...counts.entries()]
-    .sort((a, b) => (a[0] === 'Klimastrom' ? -1 : b[0] === 'Klimastrom' ? 1 : b[1] - a[1] || a[0].localeCompare(b[0], 'cs')))
-    .map(([c, n]) => ({ s: sectionFor(`c:${c}`)!, n, list: plants.filter((p) => p.categories?.includes(c as never)) }))
+  const picks = SHARED_PICKS.map((c) => {
+    const list = plants.filter((p) => hasCategory(p, c))
+    return { s: sectionFor(`c:${c}`)!, n: list.length, list }
+  })
+    .filter((x) => x.n)
+    .sort((a, b) => b.n - a.n)
   const sites = SITE_SECTIONS.map((s) => ({ s, n: plants.filter(s.match).length }))
   const favs = plants.filter((p) => p.favorite).sort((a, b) => plantName(a).localeCompare(plantName(b), 'cs'))
 
@@ -169,25 +226,7 @@ export default function CatalogHome({ plants, open }: { plants: Plant[]; open: (
       {picks.length > 0 && (
         <section className="homesec">
           <h2>Výběry</h2>
-          <div className="picktiles" ref={pickGrid}>
-            {(allPicks ? picks : picks.slice(0, shown)).map(({ s, n, list }, i) => {
-              const ph = cover(list)
-              return (
-                <button key={s.key} className={`picktile ${s.key === 'c:Klimastrom' ? 'klima' : `pk-${i % 5}`}`} onClick={() => open(s.key)}>
-                  <span className="ptext">
-                    <span className="plabel">{s.label}</span>
-                    <span className="pcount">{druhu(n)}</span>
-                  </span>
-                  <span className="pcircle">{ph ? <PhotoImg photo={ph} /> : null}</span>
-                </button>
-              )
-            })}
-          </div>
-          {picks.length > shown && (
-            <button className="btn link morepicks" onClick={() => setAllPicks((v) => !v)}>
-              {allPicks ? 'Méně' : `Další výběry (${picks.length - shown})`}
-            </button>
-          )}
+          <PickTiles items={picks} open={open} />
         </section>
       )}
 

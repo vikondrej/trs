@@ -2,7 +2,7 @@ import Wordmark from '../components/Wordmark'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import CatalogHome, { sectionFor } from './CatalogHome'
+import CatalogHome, { PickTiles, sectionFor, typePicks } from './CatalogHome'
 import BackFab from '../components/BackFab'
 import Chips from '../components/Chips'
 import PhotoImg from '../components/PhotoImg'
@@ -29,6 +29,7 @@ import {
   sortCategories,
   treeSize,
   isWoodyType,
+  hasCategory,
 } from '../data/types'
 
 export default function Catalog() {
@@ -60,7 +61,7 @@ export default function Catalog() {
             .some((s) => s!.toLowerCase().includes(needle)),
       )
       .filter((p) => !types.length || types.includes(p.type))
-      .filter((p) => !cats.length || cats.some((c) => p.categories?.includes(c)))
+      .filter((p) => !cats.length || cats.some((c) => hasCategory(p, c)))
       .filter((p) => !light.length || light.some((l) => p.light.includes(l) || (l === 'slunce' && p.light.includes('snasi_slunce'))))
       .filter((p) => !moisture.length || moisture.some((m) => p.moisture.includes(m)))
       .filter((p) => !colors.length || colors.some((c) => p.flowerColors.includes(c)))
@@ -194,6 +195,16 @@ export default function Catalog() {
           </select>
         </div>
       )}
+
+      {plants && section && /^t:[a-z]+$/.test(sectionKey) && (() => {
+        const items = typePicks(sectionKey, plants.filter((p) => !p.deleted))
+        return items.length ? (
+          <section className="homesec typepicks sc-d">
+            <h2>Výběry</h2>
+            <PickTiles items={items} open={open} />
+          </section>
+        ) : null
+      })()}
 
       {plants && (!showHome || !plants.some((p) => !p.deleted)) && list.length === 0 && (
         <p className="empty">

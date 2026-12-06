@@ -83,6 +83,16 @@ export function categoryTone(c: string): string {
   return `tone${((i < 0 ? c.length : i) % 4) + 1}`
 }
 
+/** Kategorie, které se při hledání a ve výběrech berou jako jedna (názvy zůstávají oddělené). */
+export const CATEGORY_ALIASES: Record<string, string[]> = {
+  'Pro opylovače': ['Pro včely'],
+  'Pro včely': ['Pro opylovače'],
+  'Suchomilné rostliny': ['Snáší sucho'],
+  'Snáší sucho': ['Suchomilné rostliny'],
+}
+export const hasCategory = (p: { categories?: readonly string[] }, c: string) =>
+  !!p.categories?.some((x) => x === c || CATEGORY_ALIASES[c]?.includes(x))
+
 export const isWoodyType = (t: PlantType) => t === 'strom' || t === 'ker' || t === 'popinava'
 export const categoriesFor = (t: PlantType): readonly Category[] => (isWoodyType(t) ? WOODY_CATEGORIES : CATEGORIES)
 
