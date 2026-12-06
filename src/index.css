@@ -356,7 +356,7 @@ html.field-focus .tabbar { display: none; }
 .t-neon { background: #3cff1e; color: #0b3d17; } .t-neon .tarrow { background: #0f6b2c; color: #3cff1e; }
 .t-lime { background: #c8ff1a; color: #0f5a2a; } .t-lime .tarrow { background: #0f6b2c; color: #c8ff1a; }
 .t-sage { background: #c9dcdc; color: #1c2a4a; } .t-sage .tarrow { background: #1c2a4a; color: #c9dcdc; }
-.t-forest { background: #0f6b2c; color: #fff; } .t-forest .tarrow { background: #3cff1e; color: #0b3d17; }
+.t-forest { background: #0e4a41; color: #d8ff1a; } .t-forest .tarrow { background: #d8ff1a; color: #0e4a41; }
 .t-navy { background: #241f5c; color: #fff; } .t-navy .tarrow { background: #3cff1e; color: #0b3d17; }
 .t-ink { background: #1e1e1e; color: #fff; } .t-ink .tarrow { background: #3cff1e; color: #0b3d17; }
 .t-gray { background: #cfcfcf; color: #0f5a2a; } .t-gray .tarrow { background: #0f6b2c; color: #c8ff1a; }
@@ -397,3 +397,5 @@ html.field-focus .tabbar { display: none; }
 .backfab:active { transform: scale(.94); }
 html.field-focus .backfab { display: none; }
 @media print { .backfab { display: none !important; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .t-forest { box-shadow: inset 0 0 0 1.5px #2c6b5e; } }
+:root[data-theme='dark'] .t-forest { box-shadow: inset 0 0 0 1.5px #2c6b5e; }
