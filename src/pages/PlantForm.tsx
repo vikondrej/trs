@@ -98,7 +98,7 @@ export default function PlantForm() {
   const set = <K extends keyof Plant>(k: K, v: Plant[K]) => setP({ ...p, [k]: v })
   const setTree = <K extends keyof TreeTraits>(k: K, v: TreeTraits[K]) =>
     setP({ ...p, tree: { ...p.tree, [k]: v } })
-  const isWoody = p.type === 'strom' || p.type === 'ker'
+  const isWoody = isWoodyType(p.type)
 
   async function findNames() {
     setBusy('names')
@@ -418,7 +418,7 @@ export default function PlantForm() {
 
       {isWoody && (
         <section>
-          <h2>Strom / keř</h2>
+          <h2>{p.type === 'popinava' ? 'Popínavá rostlina' : 'Strom / keř'}</h2>
           <div className="fields">
             <Field label="Tvar koruny">
               <input value={p.tree?.crownShape ?? ''} onChange={(e) => setTree('crownShape', e.target.value)} />

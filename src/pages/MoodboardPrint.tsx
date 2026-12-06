@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import PhotoImg from '../components/PhotoImg'
 import { exportSheetsPdf } from '../moodboard/pdf'
 import { db } from '../data/db'
-import { MONTHS, plantName, type Light, type Moisture, type Plant } from '../data/types'
+import { MONTHS, isWoodyType, plantName, type Light, type Moisture, type Plant } from '../data/types'
 import {
   GROUPS,
   IMAGES_PER_PAGE,
@@ -65,7 +65,7 @@ function Drops({ m }: { m: Moisture[] }) {
 
 /** U dřevin se kapky berou ze zálivky (málo / středně / hodně). */
 function woodyDrops(p: Plant): Moisture[] {
-  if (p.type !== 'strom' && p.type !== 'ker') return p.moisture
+  if (!isWoodyType(p.type)) return p.moisture
   const w = p.tree?.water
   if (!w) return p.moisture
   return [({ malo: 'sucha', stredne: 'cerstva', hodne: 'vlhka' } as const)[w]]

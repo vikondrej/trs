@@ -27,6 +27,7 @@ import {
   lc,
   sortCategories,
   treeSize,
+  isWoodyType,
 } from '../data/types'
 
 export default function Catalog() {
@@ -127,9 +128,9 @@ export default function Catalog() {
                     tone={categoryTone} />
             </>
           )}
-          {(!types.length || types.some((t) => t === 'strom' || t === 'ker')) && (
+          {(!types.length || types.some((t) => isWoodyType(t))) && (
             <>
-              <label>Kategorie stromů a keřů</label>
+              <label>Kategorie stromů, keřů a popínavých</label>
               {WOODY_CATEGORY_GROUPS.map((g) => (
                 <div key={g.name} className="catgroup">
                   <small>{g.name}</small>

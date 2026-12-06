@@ -1,4 +1,4 @@
-import { COLOR_SWATCH, MONTHS, plantName, type Plant, type PlantType } from '../data/types'
+import { COLOR_SWATCH, MONTHS, isWoodyType, plantName, type Plant, type PlantType } from '../data/types'
 
 export const IMAGES_PER_PAGE = 18 // 3 řádky × 6
 export const ROWS_PER_PALETTE = 32
@@ -6,6 +6,7 @@ export const ROWS_PER_PALETTE = 32
 export const GROUPS: { type: PlantType; label: string; title: string }[] = [
   { type: 'trvalka', label: 'Trvalky', title: 'Navrhovaný sortiment trvalek' },
   { type: 'ker', label: 'Keře', title: 'Navrhovaný sortiment keřů' },
+  { type: 'popinava', label: 'Popínavé', title: 'Navrhovaný sortiment popínavých rostlin' },
   { type: 'strom', label: 'Stromy', title: 'Navrhovaný sortiment stromů' },
   { type: 'jina', label: 'Ostatní', title: 'Navrhovaný sortiment ostatních rostlin' },
 ]
@@ -55,7 +56,7 @@ const fmt = (n: number) => String(n).replace('.', ',')
 
 export function heightText(p: Plant): string {
   const t = p.tree?.heightM
-  if ((p.type === 'strom' || p.type === 'ker') && (t?.min || t?.max)) {
+  if (isWoodyType(p.type) && (t?.min || t?.max)) {
     return t.min && t.max && t.min !== t.max ? `${fmt(t.min)}–${fmt(t.max)} m` : `${fmt((t.max ?? t.min)!)} m`
   }
   const h = p.heightCm

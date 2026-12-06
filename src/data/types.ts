@@ -1,12 +1,13 @@
 // Datový model podle návrhu. Všechny záznamy mají id (UUID) a updatedAt,
 // aby šla doplnit synchronizace přes Supabase.
 
-export type PlantType = 'trvalka' | 'strom' | 'ker' | 'jina'
+export type PlantType = 'trvalka' | 'strom' | 'ker' | 'popinava' | 'jina'
 
 export const PLANT_TYPE_LABELS: Record<PlantType, string> = {
   trvalka: 'trvalka',
   strom: 'strom',
   ker: 'keř',
+  popinava: 'popínavá',
   jina: 'jiná',
 }
 
@@ -68,7 +69,7 @@ export function categoryTone(c: string): string {
   return `tone${((i < 0 ? c.length : i) % 4) + 1}`
 }
 
-export const isWoodyType = (t: PlantType) => t === 'strom' || t === 'ker'
+export const isWoodyType = (t: PlantType) => t === 'strom' || t === 'ker' || t === 'popinava'
 export const categoriesFor = (t: PlantType): readonly Category[] => (isWoodyType(t) ? WOODY_CATEGORIES : CATEGORIES)
 
 /** Převod starších typů (tráva, kapradina, cibulovina) na typ + kategorii. */

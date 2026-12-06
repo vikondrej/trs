@@ -392,3 +392,4 @@ html.field-focus .tabbar { display: none; }
 .starbtn.on { color: #e0a400; }
 .backlink { padding-left: 0; margin-bottom: 4px; }
 .morepicks { margin-top: 6px; padding-left: 0; }
+.t-mint { background: #a8e6c1; color: #0b3d17; } .t-mint .tarrow { background: #0f6b2c; color: #a8e6c1; }

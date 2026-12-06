@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import PhotoImg from '../components/PhotoImg'
-import { lc, plantName, type Plant } from '../data/types'
+import { isWoodyType, lc, plantName, type Plant } from '../data/types'
 
 export interface Section {
   key: string
@@ -10,7 +10,7 @@ export interface Section {
 }
 
 const lightIs = (p: Plant, l: string) => p.light.includes(l as never) || (l === 'slunce' && p.light.includes('snasi_slunce'))
-const woody = (p: Plant) => p.type === 'strom' || p.type === 'ker'
+const woody = (p: Plant) => isWoodyType(p.type)
 const moistIs = (p: Plant, m: 'sucha' | 'cerstva' | 'vlhka') =>
   m === 'sucha'
     ? p.moisture.includes('sucha') || (woody(p) && p.tree?.water === 'malo')
@@ -24,6 +24,7 @@ const TYPE_STYLE: Record<string, { tone: string; sub: string }> = {
   't:ker': { tone: 'sage', sub: 'solitéry a živé ploty' },
   't:strom': { tone: 'forest', sub: 'aleje, parky, krajina' },
   'c:Jehličnaté': { tone: 'navy', sub: 'stálezelená kostra' },
+  't:popinava': { tone: 'mint', sub: 'pergoly, ploty a fasády' },
   't:jina': { tone: 'ink', sub: 'letničky a další' },
 }
 /** Barevné schéma malých dlaždic: 'c' = odstíny zelené, 'd' = krémové */
@@ -57,6 +58,7 @@ const TYPE_SECTIONS: Section[] = [
   { key: 't:ker', label: 'Keře', match: (p) => p.type === 'ker' },
   { key: 't:strom', label: 'Stromy', match: (p) => p.type === 'strom' },
   { key: 'c:Jehličnaté', label: 'Jehličnany', match: (p) => !!p.categories?.includes('Jehličnaté') },
+  { key: 't:popinava', label: 'Popínavé', match: (p) => p.type === 'popinava' },
   { key: 't:jina', label: 'Ostatní', match: (p) => p.type === 'jina' },
 ]
 

@@ -147,7 +147,7 @@ export default function PlantDetail() {
 
       {p.tree && (
         <>
-          <h2>Strom / keř</h2>
+          <h2>{p.type === 'popinava' ? 'Popínavá rostlina' : 'Strom / keř'}</h2>
           <dl className="props">
             <Row k="Tvar koruny">{p.tree.crownShape}</Row>
             <Row k="Životnost">{p.tree.lifespan && LIFESPAN_LABELS[p.tree.lifespan]}</Row>
