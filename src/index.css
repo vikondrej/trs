@@ -372,7 +372,7 @@ input[type='checkbox'] { width: 22px; min-height: 22px; accent-color: var(--gree
 .sc-c .pk-2 { background: #9fe07a; color: #0b2b26; }
 .sc-c .pk-3 { background: #19c26b; color: #0b2b26; }
 .sc-c .pk-4 { background: #0e4a41; color: #eef3ea; }
-.sc-d .picktile { background: #f2efe3; color: #0b2b26; }
+.sc-d .picktile { background: #eef3ea; color: #0b2b26; }
 .picktile.klima { background: #ff4f1f; color: #fff; }
 .picktile.klima .pcircle { background: rgba(255,255,255,.3); }
 .hrow { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
