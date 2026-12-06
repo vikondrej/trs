@@ -20,6 +20,7 @@ import {
   sortCategories,
   treeSize,
   LIFESPAN_LABELS,
+  habitatText,
 } from '../data/types'
 
 function Row({ k, children }: { k: string; children: ReactNode }) {
@@ -121,7 +122,7 @@ export default function PlantDetail() {
           </>
         )}
         <Row k="Barva květu">{p.flowerColors.join(', ')}</Row>
-        <Row k="Světlo">{p.light.map((l) => LIGHT_LABELS[l]).join(', ')}</Row>
+        <Row k={woody ? 'Světlo' : 'Nároky na světlo'}>{p.light.map((l) => LIGHT_LABELS[l]).join(', ')}</Row>
         {woody ? (
           <>
             <Row k="Zálivka">{p.tree?.water && WATER_LABELS[p.tree.water]}</Row>
@@ -133,7 +134,7 @@ export default function PlantDetail() {
         <Row k="Půda">{p.soil}</Row>
         <Row k="pH">{p.ph}</Row>
         <Row k="Mrazuvzdornost">{p.usdaZone && `USDA ${p.usdaZone}`}</Row>
-        <Row k="Stanoviště">{p.habitatCodes}</Row>
+        {!woody && <Row k="Stanovištní okruh">{habitatText(p)}</Row>}
         <Row k="Role v záhonu">{p.roles.map((r) => ROLE_LABELS[r]).join(', ')}</Row>
         <Row k="Habitus">{p.habit}</Row>
         <Row k="Barva listu">{p.leafColor}</Row>

@@ -102,7 +102,7 @@ export const BED_LIGHTS: Light[] = ['slunce', 'polostin', 'stin']
 export type Moisture = 'sucha' | 'cerstva' | 'vlhka' | 'mokra'
 export const MOISTURE_LABELS: Record<Moisture, string> = {
   sucha: 'suchá',
-  cerstva: 'čerstvá',
+  cerstva: 'svěží',
   vlhka: 'vlhká',
   mokra: 'mokrá',
 }
@@ -273,7 +273,9 @@ export interface Plant {
   winterInterest?: boolean
 
   roles: BedRole[]
-  habitatCodes?: string // Lebensbereiche, např. "Fr1–2, B1"
+  habitatCodes?: string // starší volný text, např. "Fr1–2, B1"
+  /** Stanovištní okruhy (Lebensbereiche), kódy z HABITAT_GROUPS */
+  habitats?: string[]
 
   uses?: string
   pests?: string
@@ -346,4 +348,83 @@ export function treeSize(p: Plant): string | undefined {
 export function plantName(p: Plant): string {
   const sci = [p.genus, p.species].filter(Boolean).join(' ')
   return p.cultivar ? `${sci} '${p.cultivar}'` : sci
+}
+
+/** Stanovištní okruhy (Lebensbereiche) podle Hansena a Stahla. */
+export const HABITAT_GROUPS: { num: string; name: string; code: string; desc?: string; subs: { code: string; label: string; desc?: string }[] }[] = [
+  { num: 'I.', name: 'dřeviny – les', code: 'G', desc: 'Gehölz', subs: [] },
+  { num: 'II.', name: 'porostový okraj dřevin – okraj lesa', code: 'GR', desc: 'Gehölzrand', subs: [] },
+  {
+    num: 'III.', name: 'volné plochy', code: 'FR', desc: 'Freiflächen',
+    subs: [
+      { code: 'FR1', label: 'suchá půda', desc: 'nejčastěji na svazích s rychlým odtokem vody; teplé, plně osluněné stanoviště s propustnou, suchou půdou' },
+      { code: 'FR2', label: 'svěží půda', desc: 'svahy s menším sklonem či roviny s propustnou půdou' },
+      { code: 'FR3', label: 'vlhká půda', desc: 'roviny s vysokou hladinou spodní vody nebo na jílovitých půdách' },
+      { code: 'SH', label: 'stepně vřesovištního charakteru' },
+      { code: 'H', label: 'vřesovištního charakteru' },
+    ],
+  },
+  {
+    num: 'IV.', name: 'stanoviště se základy kamenů', code: 'ST',
+    subs: [
+      { code: 'FS', label: 'skalní step' },
+      { code: 'M', label: 'skalní kamenité rohože' },
+      { code: 'SF', label: 'skalní štěrbiny' },
+      { code: 'SF1', label: 'suchá půda', desc: 'jižně orientované stěny, velmi slunné a teplé' },
+      { code: 'SF2', label: 'svěží půda', desc: 'kde po stěně stéká voda nebo lehce převládá stín; expozice východní, západní i severní podle okolních světelných a mikroklimatických podmínek' },
+      { code: 'SF3', label: 'vlhká půda', desc: 'severní vlhké stěny, často bez přímého slunce, o několik stupňů chladnější než okolí' },
+    ],
+  },
+  { num: 'V.', name: 'alpinum', code: 'A', desc: 'Alpinum', subs: [] },
+  {
+    num: 'VI.', name: 'záhon', code: 'B', desc: 'Beet',
+    subs: [
+      { code: 'B1', label: 'suchá půda' },
+      { code: 'B2', label: 'svěží půda' },
+      { code: 'B3', label: 'vlhká půda' },
+    ],
+  },
+  {
+    num: 'VII.', name: 'okraj vody', code: 'WR', desc: 'Wasserrand',
+    subs: [
+      { code: 'WR1', label: 'bažinná zóna' },
+      { code: 'WR2', label: 'zóna rákosí' },
+    ],
+  },
+  {
+    num: 'VIII.', name: 'voda', code: 'W', desc: 'Wasser',
+    subs: [
+      { code: 'W1', label: 'W1' },
+      { code: 'W2', label: 'kořenící v půdě, listy na hladině', desc: 'vodní rostliny, které koření v půdě, ale listy mají pouze na vodní hladině' },
+      { code: 'W3', label: 'submerzní, ponořené' },
+    ],
+  },
+]
+
+export const HABITAT_CODES: string[] = HABITAT_GROUPS.flatMap((g) => [g.code, ...g.subs.map((s) => s.code)])
+
+/** Převede starý volný text (např. "Fr1–2, B1, G2") na kódy stanovištních okruhů. */
+export function parseHabitatCodes(text?: string): string[] {
+  if (!text) return []
+  const out = new Set<string>()
+  for (const raw of text.toUpperCase().split(/[,;/\s]+/)) {
+    const m = raw.match(/^([A-Z]+)(\d)?(?:[–-](\d))?$/)
+    if (!m) continue
+    const [, base, a, b] = m
+    const nums = a ? (b ? Array.from({ length: Number(b) - Number(a) + 1 }, (_, i) => String(Number(a) + i)) : [a]) : ['']
+    for (const n of nums) {
+      const code = base + n
+      if (HABITAT_CODES.includes(code)) out.add(code)
+      else if (HABITAT_CODES.includes(base)) out.add(base)
+    }
+  }
+  return HABITAT_CODES.filter((c) => out.has(c))
+}
+
+export const habitatsOf = (p: { habitats?: string[]; habitatCodes?: string }) => p.habitats ?? parseHabitatCodes(p.habitatCodes)
+
+/** Kódy stanovištních okruhů pro zobrazení, např. "FR1, B1". */
+export const habitatText = (p: { habitats?: string[]; habitatCodes?: string }) => {
+  const c = habitatsOf(p)
+  return c.length ? c.join(', ') : p.habitatCodes
 }

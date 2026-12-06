@@ -36,6 +36,9 @@ import {
   LIFESPAN_LABELS,
   type Lifespan,
   isWoodyType,
+  HABITAT_GROUPS,
+  HABITAT_CODES,
+  habitatsOf,
 } from '../data/types'
 
 const empty = (): Plant => ({
@@ -363,8 +366,36 @@ export default function PlantForm() {
 
       <section>
         <h2>Stanoviště</h2>
-        <span className="lbl">Světlo</span>
+        <span className="lbl">{isWoody ? 'Světlo' : 'Nároky na světlo'}</span>
         <Chips options={Object.keys(LIGHT_LABELS) as Light[]} value={p.light} onChange={(v) => set('light', v)} label={(o) => LIGHT_LABELS[o]} />
+        {!isWoody && (
+          <>
+            <span className="lbl">Stanovištní okruh (Lebensbereich)</span>
+            {HABITAT_GROUPS.map((g) => (
+              <div key={g.code} className="catgroup">
+                <small>{g.num} {g.name} – {g.code}{g.desc ? ` (${g.desc})` : ''}</small>
+                <Chips
+                  options={[g.code, ...g.subs.map((s) => s.code)]}
+                  value={habitatsOf(p)}
+                  onChange={(v) => setP({ ...p, habitats: HABITAT_CODES.filter((c) => v.includes(c)), habitatCodes: undefined })}
+                  label={(c) => {
+                    const s = g.subs.find((x) => x.code === c)
+                    return s && s.label !== c ? `${c} · ${s.label}` : c
+                  }}
+                />
+              </div>
+            ))}
+            {habitatsOf(p).some((c) => HABITAT_GROUPS.some((g) => g.subs.some((s) => s.code === c && s.desc))) && (
+              <ul className="habdesc">
+                {HABITAT_GROUPS.flatMap((g) => g.subs)
+                  .filter((s) => s.desc && habitatsOf(p).includes(s.code))
+                  .map((s) => (
+                    <li key={s.code}><b>{s.code}</b> – {s.desc}</li>
+                  ))}
+              </ul>
+            )}
+          </>
+        )}
         {isWoody ? (
           <>
             <span className="lbl">Zálivka</span>
@@ -393,11 +424,6 @@ export default function PlantForm() {
           <Field label="Mrazuvzdornost (USDA)">
             <input inputMode="numeric" value={p.usdaZone ?? ''} onChange={(e) => set('usdaZone', num(e.target.value))} />
           </Field>
-          {!isWoody && (
-            <Field label="Stanoviště (Lebensbereich)">
-              <input value={p.habitatCodes ?? ''} onChange={(e) => set('habitatCodes', e.target.value)} placeholder="Fr1–2, B1" />
-            </Field>
-          )}
         </div>
       </section>
 

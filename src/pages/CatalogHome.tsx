@@ -65,7 +65,7 @@ const SITE_SECTIONS: Section[] = [
   { key: 'l:polostin', label: 'polostín', match: (p) => lightIs(p, 'polostin') },
   { key: 'l:stin', label: 'stín', match: (p) => lightIs(p, 'stin') },
   { key: 'm:sucha', label: 'sucho', match: (p) => moistIs(p, 'sucha') },
-  { key: 'm:cerstva', label: 'čerstvá půda', match: (p) => moistIs(p, 'cerstva') },
+  { key: 'm:cerstva', label: 'svěží půda', match: (p) => moistIs(p, 'cerstva') },
   { key: 'm:vlhka', label: 'vlhko', match: (p) => moistIs(p, 'vlhka') },
 ]
 
