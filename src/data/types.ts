@@ -352,14 +352,28 @@ export function plantName(p: Plant): string {
 
 /** Stanovištní okruhy (Lebensbereiche) podle Hansena a Stahla. */
 export const HABITAT_GROUPS: { num: string; name: string; code: string; desc?: string; subs: { code: string; label: string; desc?: string }[] }[] = [
-  { num: 'I.', name: 'dřeviny – les', code: 'G', desc: 'Gehölz', subs: [] },
-  { num: 'II.', name: 'porostový okraj dřevin – okraj lesa', code: 'GR', desc: 'Gehölzrand', subs: [] },
+  {
+    num: 'I.', name: 'dřeviny – les', code: 'G', desc: 'Gehölz',
+    subs: [
+      { code: 'G1', label: 'suchá půda' },
+      { code: 'G2', label: 'svěží půda' },
+      { code: 'G3', label: 'vlhká půda' },
+    ],
+  },
+  {
+    num: 'II.', name: 'porostový okraj dřevin – okraj lesa', code: 'GR', desc: 'Gehölzrand',
+    subs: [
+      { code: 'GR1', label: 'suchá půda', desc: 'okraj s orientací na jih a jihozápad' },
+      { code: 'GR2', label: 'svěží půda', desc: 'okraj s orientací na východ a západ' },
+      { code: 'GR3', label: 'vlhká půda', desc: 'okraj s orientací na sever a severovýchod' },
+    ],
+  },
   {
     num: 'III.', name: 'volné plochy', code: 'FR', desc: 'Freiflächen',
     subs: [
       { code: 'FR1', label: 'suchá půda', desc: 'nejčastěji na svazích s rychlým odtokem vody; teplé, plně osluněné stanoviště s propustnou, suchou půdou' },
       { code: 'FR2', label: 'svěží půda', desc: 'svahy s menším sklonem či roviny s propustnou půdou' },
-      { code: 'FR3', label: 'vlhká půda', desc: 'roviny s vysokou hladinou spodní vody nebo na jílovitých půdách' },
+      { code: 'FR3', label: 'vlhká půda', desc: 'roviny s vysokou hladinou spodní vody nebo na těžkých, jílovitých, špatně propustných půdách' },
       { code: 'SH', label: 'stepně vřesovištního charakteru' },
       { code: 'H', label: 'vřesovištního charakteru' },
     ],
@@ -367,8 +381,11 @@ export const HABITAT_GROUPS: { num: string; name: string; code: string; desc?: s
   {
     num: 'IV.', name: 'stanoviště se základy kamenů', code: 'ST',
     subs: [
-      { code: 'FS', label: 'skalní step' },
+      { code: 'FS', label: 'skalní step', desc: 'pro rostliny citlivé na vysokou a zejména dlouhotrvající vlhkost půdy' },
       { code: 'M', label: 'skalní kamenité rohože' },
+      { code: 'M1', label: 'suchá půda' },
+      { code: 'M2', label: 'svěží půda' },
+      { code: 'M3', label: 'vlhká půda' },
       { code: 'SF', label: 'skalní štěrbiny' },
       { code: 'SF1', label: 'suchá půda', desc: 'jižně orientované stěny, velmi slunné a teplé' },
       { code: 'SF2', label: 'svěží půda', desc: 'kde po stěně stéká voda nebo lehce převládá stín; expozice východní, západní i severní podle okolních světelných a mikroklimatických podmínek' },
@@ -387,16 +404,16 @@ export const HABITAT_GROUPS: { num: string; name: string; code: string; desc?: s
   {
     num: 'VII.', name: 'okraj vody', code: 'WR', desc: 'Wasserrand',
     subs: [
-      { code: 'WR1', label: 'bažinná zóna' },
-      { code: 'WR2', label: 'zóna rákosí' },
+      { code: 'WR1', label: 'bažinná zóna', desc: 'vnější okraj vodních ploch, půda velmi vlhká, ale občas může vysychat' },
+      { code: 'WR2', label: 'zóna rákosí', desc: 'trvale zamokřená půda nebo mělká voda' },
     ],
   },
   {
     num: 'VIII.', name: 'voda', code: 'W', desc: 'Wasser',
     subs: [
-      { code: 'W1', label: 'W1' },
-      { code: 'W2', label: 'kořenící v půdě, listy na hladině', desc: 'vodní rostliny, které koření v půdě, ale listy mají pouze na vodní hladině' },
-      { code: 'W3', label: 'submerzní, ponořené' },
+      { code: 'W1', label: 'kořenící v půdě, nad hladinu', desc: 'rostliny kořenící v půdě, vyrůstající nad hladinu' },
+      { code: 'W2', label: 'volně plovoucí', desc: 'rostliny volně plovoucí na hladině, nekořenící v půdě' },
+      { code: 'W3', label: 'submerzní, pod hladinou', desc: 'rostliny submerzní, rostoucí pod hladinou' },
     ],
   },
 ]
