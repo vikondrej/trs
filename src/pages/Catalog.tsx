@@ -1,7 +1,8 @@
 import Wordmark from '../components/Wordmark'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
+import CatalogHome, { sectionFor } from './CatalogHome'
 import Chips from '../components/Chips'
 import PhotoImg from '../components/PhotoImg'
 import { db } from '../data/db'
@@ -39,11 +40,16 @@ export default function Catalog() {
   const [colors, setColors] = useState<FlowerColor[]>([])
   const [months, setMonths] = useState<number[]>([])
   const [showFilters, setShowFilters] = useState(false)
+  const [params, setParams] = useSearchParams()
+  const sectionKey = params.get('k') ?? ''
+  const section = sectionKey ? sectionFor(sectionKey) : undefined
+  const [sort, setSort] = useState<'name' | 'height' | 'bloom'>('name')
 
   const list = useMemo(() => {
     const needle = q.trim().toLowerCase()
     return (plants ?? [])
       .filter((p) => !p.deleted)
+      .filter((p) => !section || section.match(p))
       .filter(
         (p) =>
           !needle ||
@@ -57,11 +63,26 @@ export default function Catalog() {
       .filter((p) => !moisture.length || moisture.some((m) => p.moisture.includes(m)))
       .filter((p) => !colors.length || colors.some((c) => p.flowerColors.includes(c)))
       .filter((p) => !months.length || months.some((m) => p.bloomMonths.includes(m)))
-      .sort((a, b) => plantName(a).localeCompare(plantName(b), 'cs'))
-  }, [plants, q, types, cats, light, moisture, colors, months])
+      .sort((a, b) => {
+        if (sort === 'height') return heightOf(b) - heightOf(a) || plantName(a).localeCompare(plantName(b), 'cs')
+        if (sort === 'bloom') return bloomOf(a) - bloomOf(b) || plantName(a).localeCompare(plantName(b), 'cs')
+        return plantName(a).localeCompare(plantName(b), 'cs')
+      })
+  }, [plants, q, types, cats, light, moisture, colors, months, section, sort])
 
   const activeFilters =
     types.length + cats.length + light.length + moisture.length + colors.length + months.length
+  const showHome = !section && !q.trim() && activeFilters === 0
+  const open = (key: string) => {
+    setParams(key ? { k: key } : {})
+    window.scrollTo(0, 0)
+  }
+  const goHome = () => {
+    setQ('')
+    setTypes([]); setCats([]); setLight([]); setMoisture([]); setColors([]); setMonths([])
+    setShowFilters(false)
+    open('')
+  }
 
   return (
     <div className="page">
@@ -154,17 +175,37 @@ export default function Catalog() {
         </div>
       )}
 
-      {plants && list.length === 0 && (
+      {plants && showHome && plants.some((p) => !p.deleted) && (
+        <CatalogHome plants={plants.filter((p) => !p.deleted)} open={open} />
+      )}
+
+      {plants && !showHome && (
+        <div className="crumbs">
+          <button className="btn link" onClick={goHome}>← Knihovna</button>
+          <h2>
+            {section?.label ?? (q.trim() ? `Hledání „${q.trim()}“` : 'Filtrované rostliny')}{' '}
+            <span className="pcount">{list.length}</span>
+          </h2>
+          <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} aria-label="Řazení">
+            <option value="name">abecedně</option>
+            <option value="height">podle výšky</option>
+            <option value="bloom">podle kvetení</option>
+          </select>
+        </div>
+      )}
+
+      {plants && (!showHome || !plants.some((p) => !p.deleted)) && list.length === 0 && (
         <p className="empty">
           {plants.length ? 'Žádná rostlina neodpovídá filtrům.' : 'Knihovna je zatím prázdná. Přidej první rostlinu.'}
         </p>
       )}
 
-      <div className="grid plantgrid">
+      {!showHome && <div className="grid plantgrid">
         {list.map((p) => {
           const ph = p.photos[0]
           return (
             <Link key={p.id} to={`/rostlina/${p.id}`} className="card tile">
+              {p.favorite && <span className="favstar">★</span>}
               <div className="thumb">
                 {ph ? <PhotoImg photo={ph} /> : <span>🌱</span>}
               </div>
@@ -195,7 +236,16 @@ export default function Catalog() {
             </Link>
           )
         })}
-      </div>
+      </div>}
     </div>
   )
+}
+
+function heightOf(p: { heightCm?: { min?: number; max?: number }; tree?: { heightM?: { min?: number; max?: number } } }) {
+  if (p.tree?.heightM) return (p.tree.heightM.max ?? p.tree.heightM.min ?? 0) * 100
+  return p.heightCm?.max ?? p.heightCm?.min ?? 0
+}
+
+function bloomOf(p: { bloomMonths: number[] }) {
+  return p.bloomMonths.length ? Math.min(...p.bloomMonths) : 99
 }

@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import type { ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import PhotoImg, { Attribution } from '../components/PhotoImg'
-import { db, deletePlant } from '../data/db'
+import { db, deletePlant, savePlant } from '../data/db'
 import {
   COLOR_SWATCH,
   LIGHT_LABELS,
@@ -56,11 +56,19 @@ export default function PlantDetail() {
 
   return (
     <div className="page detail">
+      <button className="btn link backlink" onClick={() => (window.history.length > 1 ? nav(-1) : nav('/'))}>← Zpět</button>
       <header className="pagehead">
         <div>
           <h1 className="sci">
             {plantName(p)}
             {treeSize(p) && <span className="sizecat"> ({treeSize(p)})</span>}
+            <button
+              className={`starbtn${p.favorite ? ' on' : ''}`}
+              title={p.favorite ? 'Odebrat z oblíbených' : 'Přidat do oblíbených'}
+              onClick={() => savePlant({ ...p, favorite: !p.favorite })}
+            >
+              {p.favorite ? '★' : '☆'}
+            </button>
           </h1>
           <p className="sub">
             {p.czechName} {p.family && `· ${p.family}`} · {PLANT_TYPE_LABELS[p.type] ?? p.type}

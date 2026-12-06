@@ -267,6 +267,8 @@ export interface Plant {
 
   habit?: string
   evergreen?: boolean
+  /** Označeno hvězdičkou jako oblíbené */
+  favorite?: boolean
   winterInterest?: boolean
 
   roles: BedRole[]
