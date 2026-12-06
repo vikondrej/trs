@@ -378,7 +378,6 @@ html.field-focus .tabbar { display: none; }
 .sc-c .pk-4 { background: #0e4a41; color: #eef3ea; }
 .sc-d .picktile { background: #eef3ea; color: #0b2b26; }
 .picktile.klima { background: #ff4f1f; color: #fff; }
-.picktile.bio { background: #19c26b; color: #0b2b26; }
 .picktile.site { background: #eef3ea; color: #0b2b26; }
 
 .hrow { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
