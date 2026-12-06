@@ -18,6 +18,38 @@ const moistIs = (p: Plant, m: 'sucha' | 'cerstva' | 'vlhka') =>
       ? p.moisture.includes('cerstva') || (woody(p) && p.tree?.water === 'stredne')
       : p.moisture.includes('vlhka') || p.moisture.includes('mokra') || (woody(p) && p.tree?.water === 'hodne')
 
+const TYPE_STYLE: Record<string, { tone: string; sub: string }> = {
+  't:trvalka': { tone: 'neon', sub: 'kvetoucí i listové' },
+  'c:Okrasné trávy': { tone: 'lime', sub: 'struktura po celý rok' },
+  't:ker': { tone: 'sage', sub: 'solitéry a živé ploty' },
+  't:strom': { tone: 'forest', sub: 'aleje, parky, krajina' },
+  'c:Jehličnaté': { tone: 'navy', sub: 'stálezelená kostra' },
+  't:jina': { tone: 'ink', sub: 'letničky a další' },
+}
+const PASTELS = ['p-yellow', 'p-green', 'p-blue', 'p-peach', 'p-pink', 'p-white', 'p-mint', 'p-lilac']
+
+function Arrow() {
+  return (
+    <span className="tarrow" aria-hidden>
+      <svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 16 16 8M9.5 8H16v6.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+    </span>
+  )
+}
+
+function Avatars({ list }: { list: Plant[] }) {
+  const ph = [...list].sort((a, b) => b.updatedAt - a.updatedAt).filter((p) => p.photos[0]).slice(0, 3)
+  if (!ph.length) return <span className="tavatars" />
+  return (
+    <span className="tavatars">
+      {ph.map((p) => (
+        <span key={p.id} className="tav"><PhotoImg photo={p.photos[0]} /></span>
+      ))}
+    </span>
+  )
+}
+
+const druhu = (n: number) => `${n} ${n === 1 ? 'druh' : n >= 2 && n <= 4 ? 'druhy' : 'druhů'}`
+
 const TYPE_SECTIONS: Section[] = [
   { key: 't:trvalka', label: 'Trvalky', match: (p) => p.type === 'trvalka' },
   { key: 'c:Okrasné trávy', label: 'Okrasné trávy', match: (p) => !!p.categories?.includes('Okrasné trávy') },
@@ -91,7 +123,6 @@ export default function CatalogHome({ plants, open }: { plants: Plant[]; open: (
     .sort((a, b) => (a[0] === 'Klimastrom' ? -1 : b[0] === 'Klimastrom' ? 1 : b[1] - a[1] || a[0].localeCompare(b[0], 'cs')))
     .map(([c, n]) => ({ s: sectionFor(`c:${c}`)!, n, list: plants.filter((p) => p.categories?.includes(c as never)) }))
   const sites = SITE_SECTIONS.map((s) => ({ s, n: plants.filter(s.match).length }))
-  const recent = [...plants].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 10)
   const favs = plants.filter((p) => p.favorite).sort((a, b) => plantName(a).localeCompare(plantName(b), 'cs'))
 
   return (
@@ -99,37 +130,43 @@ export default function CatalogHome({ plants, open }: { plants: Plant[]; open: (
       <section className="homesec">
         <h2>Podle typu</h2>
         <div className="typetiles">
-          <button className="typetile all" onClick={() => open('vse')}>
-            <span className="tlabel">Vše</span>
-            <span className="tcount">{plants.length}</span>
-          </button>
           {types.map(({ s, list }) => {
-            const ph = cover(list)
+            const st = TYPE_STYLE[s.key]
             return (
-              <button key={s.key} className="typetile" onClick={() => open(s.key)}>
-                {ph ? <PhotoImg photo={ph} /> : <span className="tempty">🌱</span>}
+              <button key={s.key} className={`typetile t-${st.tone}`} onClick={() => open(s.key)}>
+                <span className="tcount">{druhu(list.length)}</span>
+                <Avatars list={list} />
                 <span className="tlabel">{s.label}</span>
-                <span className="tcount">{list.length}</span>
+                <span className="tsub">{st.sub}</span>
+                <Arrow />
               </button>
             )
           })}
+          <button className="typetile t-gray plain" onClick={() => open('vse')}>
+            <span className="tcount">{druhu(plants.length)}</span>
+            <Avatars list={plants} />
+            <span className="tlabel">Vše</span>
+            <span className="tsub">celá knihovna</span>
+            <Arrow />
+          </button>
         </div>
       </section>
 
       <MiniRow title="★ Oblíbené" plants={favs} />
-      <MiniRow title="Naposledy upravené" plants={recent} />
 
       {picks.length > 0 && (
         <section className="homesec">
           <h2>Výběry</h2>
           <div className="picktiles">
-            {(allPicks ? picks : picks.slice(0, PICKS_SHOWN)).map(({ s, n, list }) => {
+            {(allPicks ? picks : picks.slice(0, PICKS_SHOWN)).map(({ s, n, list }, i) => {
               const ph = cover(list)
               return (
-                <button key={s.key} className={`picktile${s.key === 'c:Klimastrom' ? ' klima' : ''}`} onClick={() => open(s.key)}>
-                  <span className="pthumb">{ph ? <PhotoImg photo={ph} /> : null}</span>
-                  <span className="plabel">{s.label}</span>
-                  <span className="pcount">{n}</span>
+                <button key={s.key} className={`picktile ${s.key === 'c:Klimastrom' ? 'klima' : PASTELS[i % PASTELS.length]}`} onClick={() => open(s.key)}>
+                  <span className="ptext">
+                    <span className="plabel">{s.label}</span>
+                    <span className="pcount">{druhu(n)}</span>
+                  </span>
+                  <span className="pcircle">{ph ? <PhotoImg photo={ph} /> : null}</span>
                 </button>
               )
             })}
@@ -144,12 +181,14 @@ export default function CatalogHome({ plants, open }: { plants: Plant[]; open: (
 
       <section className="homesec">
         <h2>Podle stanoviště</h2>
-        <div className="sitetiles">
+        <div className="picktiles">
           {sites.map(({ s, n }) => (
-            <button key={s.key} className="sitetile" disabled={!n} onClick={() => open(s.key)}>
-              <SiteIcon k={s.key} />
-              <span className="plabel">{s.label}</span>
-              <span className="pcount">{n}</span>
+            <button key={s.key} className={`picktile site ${s.key.startsWith('l:') ? 'p-yellow' : 'p-blue'}`} disabled={!n} onClick={() => open(s.key)}>
+              <span className="ptext">
+                <span className="plabel">{s.label}</span>
+                <span className="pcount">{druhu(n)}</span>
+              </span>
+              <span className="pcircle"><SiteIcon k={s.key} /></span>
             </button>
           ))}
         </div>
