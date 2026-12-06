@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import PhotoImg from '../components/PhotoImg'
 import { lc, plantName, type Plant } from '../data/types'
@@ -82,7 +82,7 @@ export function sectionFor(key: string): Section | undefined {
   return undefined
 }
 
-const PICKS_SHOWN = 12
+const PICKS_ROWS = 2
 
 const cover = (list: Plant[]) =>
   [...list].sort((a, b) => b.updatedAt - a.updatedAt).find((p) => p.photos[0])?.photos[0]
@@ -116,6 +116,18 @@ function MiniRow({ title, plants }: { title: string; plants: Plant[] }) {
 
 export default function CatalogHome({ plants, open }: { plants: Plant[]; open: (key: string) => void }) {
   const [allPicks, setAllPicks] = useState(false)
+  const pickGrid = useRef<HTMLDivElement>(null)
+  const [cols, setCols] = useState(3)
+  useEffect(() => {
+    const el = pickGrid.current
+    if (!el) return
+    const measure = () => setCols(Math.max(1, getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean).length))
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const shown = cols * PICKS_ROWS
   const types = TYPE_SECTIONS.map((s) => ({ s, list: plants.filter(s.match) })).filter((x) => x.list.length)
   const counts = new Map<string, number>()
   for (const p of plants) for (const c of p.categories ?? []) counts.set(c, (counts.get(c) ?? 0) + 1)
@@ -158,8 +170,8 @@ export default function CatalogHome({ plants, open }: { plants: Plant[]; open: (
       {picks.length > 0 && (
         <section className="homesec">
           <h2>Výběry</h2>
-          <div className="picktiles">
-            {(allPicks ? picks : picks.slice(0, PICKS_SHOWN)).map(({ s, n, list }, i) => {
+          <div className="picktiles" ref={pickGrid}>
+            {(allPicks ? picks : picks.slice(0, shown)).map(({ s, n, list }, i) => {
               const ph = cover(list)
               return (
                 <button key={s.key} className={`picktile ${s.key === 'c:Klimastrom' ? 'klima' : `pk-${i % 5}`}`} onClick={() => open(s.key)}>
@@ -172,9 +184,9 @@ export default function CatalogHome({ plants, open }: { plants: Plant[]; open: (
               )
             })}
           </div>
-          {picks.length > PICKS_SHOWN && (
+          {picks.length > shown && (
             <button className="btn link morepicks" onClick={() => setAllPicks((v) => !v)}>
-              {allPicks ? 'Méně' : `Další výběry (${picks.length - PICKS_SHOWN})`}
+              {allPicks ? 'Méně' : `Další výběry (${picks.length - shown})`}
             </button>
           )}
         </section>
