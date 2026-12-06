@@ -69,6 +69,11 @@ const SITE_SECTIONS: Section[] = [
   { key: 'm:vlhka', label: 'vlhko', match: (p) => moistIs(p, 'vlhka') },
 ]
 
+/** Biodiverzitně hodnotné: pro opylovače a zároveň domácí druh nebo vhodná do přírodě blízkých výsadeb. */
+export const isBiodiverse = (p: Plant) =>
+  (!!p.beeFriendly || hasCategory(p, 'Pro opylovače')) &&
+  (!!p.tree?.native || hasCategory(p, 'Domácí druh') || hasCategory(p, 'Přírodě blízké výsadby'))
+
 /** Najde sekci podle klíče z adresy (?k=…). */
 export function sectionFor(key: string): Section | undefined {
   if (key.includes('/')) {
@@ -76,6 +81,7 @@ export function sectionFor(key: string): Section | undefined {
     if (parts.some((x) => !x)) return undefined
     return { key, label: parts.map((x) => x!.label).join(' · '), match: (p) => parts.every((x) => x!.match(p)) }
   }
+  if (key === 'b:bio') return { key, label: '#biodiverzitně hodnotné', match: isBiodiverse }
   if (key === 'vse') return { key, label: 'Všechny rostliny', match: () => true }
   if (key === 'fav') return { key, label: 'Oblíbené', match: (p) => !!p.favorite }
   const s = [...TYPE_SECTIONS, ...SITE_SECTIONS].find((x) => x.key === key)
@@ -140,7 +146,7 @@ export function PickTiles({ items, open }: { items: PickItem[]; open: (key: stri
     <>
       <div className={`picktiles${collapsed ? ' collapsed' : ''}`} ref={grid} style={collapsed ? { maxHeight: cut.height } : undefined}>
         {items.map(({ s, n }, i) => (
-          <button key={s.key} className={`picktile ${s.key.endsWith('c:Klimastrom') ? 'klima' : `pk-${i % 5}`}`} onClick={() => open(s.key)}>
+          <button key={s.key} className={`picktile ${s.key.endsWith('c:Klimastrom') ? 'klima' : s.key === 'b:bio' ? 'bio' : `pk-${i % 5}`}`} onClick={() => open(s.key)}>
             <span className="ptext">
               <span className="plabel">{s.label}</span>
               <span className="pcount">{druhu(n)}</span>
@@ -191,7 +197,13 @@ export default function CatalogHome({ plants, open }: { plants: Plant[]; open: (
     return { s: sectionFor(`c:${c}`)!, n: list.length, list }
   })
     .filter((x) => x.n)
-    .sort((a, b) => (a.s.key === 'c:Klimastrom' ? -1 : b.s.key === 'c:Klimastrom' ? 1 : b.n - a.n))
+    .sort((a, b) => b.n - a.n)
+  {
+    const bio = plants.filter(isBiodiverse)
+    if (bio.length) picks.unshift({ s: sectionFor('b:bio')!, n: bio.length, list: bio })
+    const ki = picks.findIndex((x) => x.s.key === 'c:Klimastrom')
+    if (ki > 0) picks.unshift(...picks.splice(ki, 1))
+  }
   const sites = SITE_SECTIONS.map((s) => ({ s, n: plants.filter(s.match).length }))
   const favs = plants.filter((p) => p.favorite).sort((a, b) => plantName(a).localeCompare(plantName(b), 'cs'))
 
