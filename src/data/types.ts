@@ -26,6 +26,20 @@ export const CATEGORIES = [
   'Dešťové záhony',
   'Pro opylovače',
   'Stálezelené',
+  'Bylinky',
+  'Remontující',
+  'Dlouhodobě kvetoucí',
+  'Stínomilné',
+  'Suchý stín',
+  'Do spár a místo trávníku',
+  'Přírodě blízké výsadby',
+  'Zelené střechy',
+  'Tolerantní k zasolení',
+  'Snáší zaplavení',
+  'Proti erozi',
+  'Kyselé půdy',
+  'Vápenité půdy',
+  'Těžké jílovité půdy',
 ] as const
 
 /** Kategorie pro stromy a keře, inspirované členěním treesforthee.com. */
