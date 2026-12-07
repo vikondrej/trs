@@ -30,6 +30,10 @@ import {
   treeSize,
   isWoodyType,
   hasCategory,
+  ROLE_LABELS,
+  HABITAT_GROUPS,
+  habitatsOf,
+  type BedRole,
 } from '../data/types'
 
 export default function Catalog() {
@@ -42,6 +46,8 @@ export default function Catalog() {
   const [moisture, setMoisture] = useState<Moisture[]>([])
   const [colors, setColors] = useState<FlowerColor[]>([])
   const [months, setMonths] = useState<number[]>([])
+  const [roles, setRoles] = useState<BedRole[]>([])
+  const [habitats, setHabitats] = useState<string[]>([])
   const [showFilters, setShowFilters] = useState(false)
   const [params, setParams] = useSearchParams()
   const sectionKey = params.get('k') ?? ''
@@ -66,15 +72,17 @@ export default function Catalog() {
       .filter((p) => !moisture.length || moisture.some((m) => p.moisture.includes(m)))
       .filter((p) => !colors.length || colors.some((c) => p.flowerColors.includes(c)))
       .filter((p) => !months.length || months.some((m) => p.bloomMonths.includes(m)))
+      .filter((p) => !roles.length || roles.some((r) => p.roles?.includes(r)))
+      .filter((p) => !habitats.length || matchHabitat(habitatsOf(p), habitats))
       .sort((a, b) => {
         if (sort === 'height') return heightOf(b) - heightOf(a) || plantName(a).localeCompare(plantName(b), 'cs')
         if (sort === 'bloom') return bloomOf(a) - bloomOf(b) || plantName(a).localeCompare(plantName(b), 'cs')
         return plantName(a).localeCompare(plantName(b), 'cs')
       })
-  }, [plants, q, types, cats, light, moisture, colors, months, section, sort])
+  }, [plants, q, types, cats, light, moisture, colors, months, roles, habitats, section, sort])
 
   const activeFilters =
-    types.length + cats.length + light.length + moisture.length + colors.length + months.length
+    types.length + cats.length + light.length + moisture.length + colors.length + months.length + roles.length + habitats.length
   const showHome = !section && !q.trim() && activeFilters === 0
   const open = (key: string) => {
     setParams(key ? { k: key } : {})
@@ -82,7 +90,7 @@ export default function Catalog() {
   }
   const goHome = () => {
     setQ('')
-    setTypes([]); setCats([]); setLight([]); setMoisture([]); setColors([]); setMonths([])
+    setTypes([]); setCats([]); setLight([]); setMoisture([]); setColors([]); setMonths([]); setRoles([]); setHabitats([])
     setShowFilters(false)
     open('')
   }
@@ -142,6 +150,33 @@ export default function Catalog() {
               ))}
             </>
           )}
+          {(!types.length || types.some((t) => t === 'trvalka' || t === 'jina')) && (
+            <>
+              <label>Role v záhonu</label>
+              <Chips
+                options={Object.keys(ROLE_LABELS) as BedRole[]}
+                value={roles}
+                onChange={setRoles}
+                label={(o) => ROLE_LABELS[o]}
+              />
+              <label>Stanovištní okruh</label>
+              {HABITAT_GROUPS.map((g) => (
+                <div key={g.code} className="catgroup">
+                  <small>{g.num} {g.name}</small>
+                  <Chips
+                    options={[g.code, ...g.subs.map((s) => s.code)]}
+                    value={habitats}
+                    onChange={setHabitats}
+                    label={(c) => {
+                      if (c === g.code) return g.subs.length ? `${c} · celý okruh` : c
+                      const sub = g.subs.find((s) => s.code === c)
+                      return `${c} · ${sub?.label ?? ''}`
+                    }}
+                  />
+                </div>
+              ))}
+            </>
+          )}
           <label>Světlo</label>
           <Chips
             options={Object.keys(LIGHT_LABELS) as Light[]}
@@ -169,7 +204,7 @@ export default function Catalog() {
             <button
               className="btn link"
               onClick={() => {
-                setTypes([]); setCats([]); setLight([]); setMoisture([]); setColors([]); setMonths([])
+                setTypes([]); setCats([]); setLight([]); setMoisture([]); setColors([]); setMonths([]); setRoles([]); setHabitats([])
               }}
             >
               Zrušit filtry
@@ -270,4 +305,14 @@ function heightOf(p: { heightCm?: { min?: number; max?: number }; tree?: { heigh
 
 function bloomOf(p: { bloomMonths: number[] }) {
   return p.bloomMonths.length ? Math.min(...p.bloomMonths) : 99
+}
+
+/** Okruh (např. B) zahrnuje všechny podokruhy (B1–B3); podokruh vyhovuje i rostlině označené jen celým okruhem. */
+function matchHabitat(plant: string[], wanted: string[]) {
+  return wanted.some((w) => {
+    const g = HABITAT_GROUPS.find((x) => x.code === w)
+    if (g) return plant.includes(w) || g.subs.some((s) => plant.includes(s.code))
+    const base = w.replace(/\d+$/, '')
+    return plant.includes(w) || (base !== w && plant.includes(base))
+  })
 }
