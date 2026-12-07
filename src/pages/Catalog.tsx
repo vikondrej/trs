@@ -52,6 +52,10 @@ export default function Catalog() {
   const [params, setParams] = useSearchParams()
   const sectionKey = params.get('k') ?? ''
   const section = sectionKey ? sectionFor(sectionKey) : undefined
+  const sectionType = sectionKey.match(/(?:^|\/)t:([a-z]+)/)?.[1] as PlantType | undefined
+  const scope: PlantType[] = sectionType ? [sectionType] : types
+  const perennialScope = !scope.length || scope.some((t) => t === 'trvalka' || t === 'jina')
+  const woodyScope = !scope.length || scope.some((t) => isWoodyType(t))
   const [sort, setSort] = useState<'name' | 'height' | 'bloom'>('name')
 
   const list = useMemo(() => {
@@ -124,21 +128,25 @@ export default function Catalog() {
 
       {showFilters && (
         <div className="filters">
-          <label>Typ</label>
-          <Chips
-            options={Object.keys(PLANT_TYPE_LABELS) as PlantType[]}
-            value={types}
-            onChange={setTypes}
-            label={(o) => PLANT_TYPE_LABELS[o]}
-          />
-          {(!types.length || types.some((t) => t === 'trvalka' || t === 'jina')) && (
+          {!sectionType && (
+            <>
+              <label>Typ</label>
+              <Chips
+                options={Object.keys(PLANT_TYPE_LABELS) as PlantType[]}
+                value={types}
+                onChange={setTypes}
+                label={(o) => PLANT_TYPE_LABELS[o]}
+              />
+            </>
+          )}
+          {perennialScope && (
             <>
               <label>Kategorie trvalek</label>
               <Chips options={CATEGORIES} value={cats} onChange={setCats} label={(c) => `#${lc(c)}`}
                     tone={categoryTone} />
             </>
           )}
-          {(!types.length || types.some((t) => isWoodyType(t))) && (
+          {woodyScope && (
             <>
               <label>Kategorie stromů, keřů a popínavých</label>
               {WOODY_CATEGORY_GROUPS.map((g) => (
@@ -150,7 +158,7 @@ export default function Catalog() {
               ))}
             </>
           )}
-          {(!types.length || types.some((t) => t === 'trvalka' || t === 'jina')) && (
+          {perennialScope && (
             <>
               <label>Role v záhonu</label>
               <Chips
@@ -184,13 +192,17 @@ export default function Catalog() {
             onChange={setLight}
             label={(o) => LIGHT_LABELS[o]}
           />
-          <label>Vlhkost půdy</label>
-          <Chips
-            options={Object.keys(MOISTURE_LABELS) as Moisture[]}
-            value={moisture}
-            onChange={setMoisture}
-            label={(o) => MOISTURE_LABELS[o]}
-          />
+          {perennialScope && (
+            <>
+              <label>Vlhkost půdy</label>
+              <Chips
+                options={Object.keys(MOISTURE_LABELS) as Moisture[]}
+                value={moisture}
+                onChange={setMoisture}
+                label={(o) => MOISTURE_LABELS[o]}
+              />
+            </>
+          )}
           <label>Barva květu</label>
           <Chips options={FLOWER_COLORS} value={colors} onChange={setColors} swatch={(c) => COLOR_SWATCH[c]} />
           <label>Kvete v měsíci</label>
