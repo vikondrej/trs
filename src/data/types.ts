@@ -50,11 +50,16 @@ export const WOODY_CATEGORY_GROUPS = [
       'Okrasné', 'Ovocné', 'Jehličnaté',
       'Domácí druh', 'Český kultivar', 'Pro včely', 'Nealergenní',
       'Dekorativní plody', 'Jedlé plody', 'Dekorativní borka', 'Podzimní zbarvení',
+      'Bambusy', 'Trnité', 'Jedovaté',
     ],
   },
   {
     name: 'Použití',
-    items: ['Úzké ulice a malé prostory', 'Stromořadí a aleje', 'Parky a velké zahrady', 'Krajina', 'Živé ploty', 'Solitéry'],
+    items: [
+      'Úzké ulice a malé prostory', 'Stromořadí a aleje', 'Parky a velké zahrady', 'Krajina', 'Živé ploty', 'Solitéry',
+      'Půdopokryvné rostliny', 'Do nádob a na střechy', 'Skalky a vřesoviště', 'Podrost',
+      'Pergoly a treláže', 'Ploty', 'Fasády a zdi',
+    ],
   },
   {
     name: 'Odolnost',
@@ -69,6 +74,34 @@ export const WOODY_CATEGORY_GROUPS = [
   },
 ] as const
 export const WOODY_CATEGORIES = WOODY_CATEGORY_GROUPS.flatMap((g) => g.items)
+
+/** Kategorie dřevin, které dávají smysl jen u některých typů (ostatní platí pro všechny dřeviny). */
+const CROWN = ['strom', 'ker'] as const
+const WOODY_CATEGORY_TYPES: Record<string, readonly PlantType[]> = {
+  Klimastrom: ['strom'],
+  'Stromořadí a aleje': ['strom'],
+  'Úzké ulice a malé prostory': CROWN,
+  'Živé ploty': CROWN,
+  'Solitéry': CROWN,
+  'Dekorativní borka': CROWN,
+  Bambusy: ['ker'],
+  'Skalky a vřesoviště': ['ker'],
+  Podrost: ['ker'],
+  'Půdopokryvné rostliny': ['ker', 'popinava'],
+  'Do nádob a na střechy': ['ker', 'popinava'],
+  'Pergoly a treláže': ['popinava'],
+  Ploty: ['popinava'],
+  'Fasády a zdi': ['popinava'],
+  Sloupovitá: CROWN, Kulovitá: CROWN, Převislá: CROWN, Oválná: CROWN, Kuželovitá: CROWN,
+  Rozložitá: CROWN, Deštníkovitá: CROWN, Nepravidelná: CROWN, Pyramidální: CROWN,
+}
+/** Skupiny kategorií dřevin pro daný typ; bez typu (filtr přes všechny dřeviny) všechny. */
+export function woodyGroupsFor(t?: PlantType) {
+  return WOODY_CATEGORY_GROUPS.map((g) => ({
+    name: g.name === 'Koruna' && t === 'ker' ? 'Tvar' : g.name,
+    items: (g.items as readonly Category[]).filter((c) => !t || !WOODY_CATEGORY_TYPES[c] || WOODY_CATEGORY_TYPES[c].includes(t)),
+  })).filter((g) => g.items.length)
+}
 
 export type Category = (typeof CATEGORIES)[number] | (typeof WOODY_CATEGORY_GROUPS)[number]['items'][number]
 
@@ -94,7 +127,8 @@ export const hasCategory = (p: { categories?: readonly string[] }, c: string) =>
   !!p.categories?.some((x) => x === c || CATEGORY_ALIASES[c]?.includes(x))
 
 export const isWoodyType = (t: PlantType) => t === 'strom' || t === 'ker' || t === 'popinava'
-export const categoriesFor = (t: PlantType): readonly Category[] => (isWoodyType(t) ? WOODY_CATEGORIES : CATEGORIES)
+export const categoriesFor = (t: PlantType): readonly Category[] =>
+  isWoodyType(t) ? woodyGroupsFor(t).flatMap((g) => g.items) : CATEGORIES
 
 /** Převod starších typů (tráva, kapradina, cibulovina) na typ + kategorii. */
 export function normalizePlant(p: Plant): Plant {
@@ -236,6 +270,21 @@ export const LIFESPAN_LABELS: Record<Lifespan, string> = {
   velmi_dlouhe: 'velmi dlouhověké (nad 500 let)',
 }
 
+/** Řádky „vhodnost použití“, které dávají smysl pro daný typ dřeviny. */
+export function suitabilityFor(t: PlantType): ('stromoradi' | 'ulice' | 'parky' | 'krajina' | 'zahrada')[] {
+  if (t === 'strom') return ['stromoradi', 'ulice', 'parky', 'krajina', 'zahrada']
+  if (t === 'ker') return ['parky', 'krajina', 'zahrada']
+  return ['zahrada']
+}
+
+export type Climbing = 'ovijiva' | 'uponkova' | 'samopnouci' | 'opirava'
+export const CLIMBING_LABELS: Record<Climbing, string> = {
+  ovijiva: 'ovíjivá',
+  uponkova: 'úponková',
+  samopnouci: 'samopnoucí (příchytné kořeny, terčíky)',
+  opirava: 'opíravá',
+}
+
 export interface TreeTraits {
   lifespan?: Lifespan
   heightM?: { min?: number; max?: number }
@@ -262,6 +311,12 @@ export interface TreeTraits {
     zdrojHodnoceni?: string
   }
   roots?: string
+  /** Keře: spon na živý plot (ks na běžný metr) */
+  hedgePerM?: number
+  /** Popínavky: způsob pnutí */
+  climbing?: Climbing
+  /** Popínavky: potřebuje oporu */
+  needsSupport?: boolean
   fruitsMess?: boolean
   pollenAllergen?: boolean
   native?: boolean
@@ -313,6 +368,8 @@ export interface Plant {
   beeFriendly?: boolean
   toxic?: boolean
   invasive?: boolean
+  /** Dvoudomá: pro plody je potřeba samčí i samičí rostlina */
+  dioecious?: boolean
   notes?: string
   tags?: string[]
 

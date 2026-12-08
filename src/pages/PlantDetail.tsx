@@ -18,6 +18,8 @@ import {
   lc,
   WATER_LABELS,
   isWoodyType,
+  suitabilityFor,
+  CLIMBING_LABELS,
   sortCategories,
   treeSize,
   LIFESPAN_LABELS,
@@ -34,6 +36,7 @@ function Row({ k, children }: { k: string; children: ReactNode }) {
   )
 }
 
+const SUIT_ROW = { stromoradi: 'Stromořadí', ulice: 'Ulice', parky: 'Parky', krajina: 'Volná krajina', zahrada: 'Zahrada' } as const
 const suit = (s?: Suitability) => (s ? SUITABILITY_LABELS[s] : undefined)
 const range = (r?: { min?: number; max?: number }, unit = 'cm') =>
   r && (r.min || r.max) ? `${[r.min, r.max].filter((x) => x != null).join('–').replace(/\./g, ',')} ${unit}` : undefined
@@ -54,6 +57,7 @@ export default function PlantDetail() {
     p.beeFriendly && 'včelařsky cenná',
     p.toxic && 'jedovatá',
     p.invasive && 'invazní',
+    p.dioecious && 'dvoudomá',
   ].filter(Boolean)
 
   return (
@@ -128,9 +132,11 @@ export default function PlantDetail() {
       <dl className="props">
         {woody ? (
           <>
-            <Row k="Výška">{range(p.tree?.heightM, 'm')}</Row>
-            <Row k="Šířka koruny">{range(p.tree?.widthM, 'm')}</Row>
+            <Row k={p.type === 'popinava' ? 'Délka výhonů' : 'Výška'}>{range(p.tree?.heightM, 'm')}</Row>
+            <Row k={p.type === 'strom' ? 'Šířka koruny' : 'Šířka'}>{range(p.tree?.widthM, 'm')}</Row>
             <Row k="Roční přírůstek">{range(p.tree?.growthCm)}</Row>
+            <Row k="Spon na živý plot">{p.tree?.hedgePerM && `${p.tree.hedgePerM} ks/m`}</Row>
+            <Row k="Spon na plochu">{p.perM2 && `${p.perM2} ks/m²`}</Row>
           </>
         ) : (
           <>
@@ -165,19 +171,24 @@ export default function PlantDetail() {
 
       {p.tree && (
         <>
-          <h2>{p.type === 'popinava' ? 'Popínavka' : 'Strom / keř'}</h2>
+          <h2>{p.type === 'popinava' ? 'Popínavka' : p.type === 'ker' ? 'Keř' : 'Strom'}</h2>
           <dl className="props">
-            <Row k="Tvar koruny">{p.tree.crownShape}</Row>
+            {p.type === 'popinava' ? (
+              <>
+                <Row k="Způsob pnutí">{p.tree.climbing && CLIMBING_LABELS[p.tree.climbing]}</Row>
+                <Row k="Potřebuje oporu">{p.tree.needsSupport != null && (p.tree.needsSupport ? 'ano' : 'ne')}</Row>
+              </>
+            ) : (
+              <Row k={p.type === 'ker' ? 'Tvar' : 'Tvar koruny'}>{p.tree.crownShape}</Row>
+            )}
             <Row k="Životnost">{p.tree.lifespan && LIFESPAN_LABELS[p.tree.lifespan]}</Row>
-            <Row k="Stromořadí">{suit(p.tree.suitability?.stromoradi)}</Row>
-            <Row k="Ulice">{suit(p.tree.suitability?.ulice)}</Row>
-            <Row k="Parky">{suit(p.tree.suitability?.parky)}</Row>
-            <Row k="Volná krajina">{suit(p.tree.suitability?.krajina)}</Row>
-            <Row k="Zahrada">{suit(p.tree.suitability?.zahrada)}</Row>
+            {suitabilityFor(p.type).map((k) => (
+              <Row key={k} k={SUIT_ROW[k]}>{suit(p.tree?.suitability?.[k])}</Row>
+            ))}
             <Row k="Sucho">{suit(p.tree.climate?.sucho)}</Row>
             <Row k="Horko">{suit(p.tree.climate?.horko)}</Row>
             <Row k="Městské klima">{suit(p.tree.climate?.mestskeKlima)}</Row>
-            <Row k="Klimastrom">{p.tree.climate?.klimastrom && 'ano'}</Row>
+            {p.type === 'strom' && <Row k="Klimastrom">{p.tree.climate?.klimastrom && 'ano'}</Row>}
             <Row k="Zdroj hodnocení">{p.tree.climate?.zdrojHodnoceni}</Row>
             <Row k="Kořeny">{p.tree.roots}</Row>
           </dl>

@@ -12,9 +12,10 @@ import {
   MONTHS,
   CATEGORIES,
   categoryTone,
-  WOODY_CATEGORY_GROUPS,
+  woodyGroupsFor,
+  CLIMBING_LABELS,
+  type Climbing,
   categoriesFor,
-  type Category,
   PLANT_TYPE_LABELS,
   ROLE_LABELS,
   SUITABILITY_LABELS,
@@ -36,6 +37,7 @@ import {
   LIFESPAN_LABELS,
   type Lifespan,
   isWoodyType,
+  suitabilityFor,
   HABITAT_GROUPS,
   HABITAT_CODES,
   habitatsOf,
@@ -218,11 +220,11 @@ export default function PlantForm() {
           <div className="field wide">
             <span>Kategorie</span>
             {isWoody ? (
-              WOODY_CATEGORY_GROUPS.map((g) => (
+              woodyGroupsFor(p.type).map((g) => (
                 <div key={g.name} className="catgroup">
                   <small>{g.name}</small>
                   <Chips
-                    options={g.items as readonly Category[]}
+                    options={g.items}
                     value={p.categories ?? []}
                     onChange={(v) => set('categories', v)}
                     label={(c) => `#${lc(c)}`}
@@ -311,13 +313,13 @@ export default function PlantForm() {
         <h2>Rozměry a květ</h2>
         {isWoody ? (
           <div className="fields">
-            <Field label="Výška od (m)">
+            <Field label={p.type === 'popinava' ? 'Délka výhonů od (m)' : 'Výška od (m)'}>
               <input inputMode="decimal" value={p.tree?.heightM?.min ?? ''} onChange={(e) => setTree('heightM', { ...p.tree?.heightM, min: num(e.target.value) })} />
             </Field>
             <Field label="do (m)">
               <input inputMode="decimal" value={p.tree?.heightM?.max ?? ''} onChange={(e) => setTree('heightM', { ...p.tree?.heightM, max: num(e.target.value) })} />
             </Field>
-            <Field label="Šířka koruny od (m)">
+            <Field label={p.type === 'strom' ? 'Šířka koruny od (m)' : 'Šířka od (m)'}>
               <input inputMode="decimal" value={p.tree?.widthM?.min ?? ''} onChange={(e) => setTree('widthM', { ...p.tree?.widthM, min: num(e.target.value) })} />
             </Field>
             <Field label="do (m)">
@@ -329,6 +331,16 @@ export default function PlantForm() {
             <Field label="do (cm)">
               <input inputMode="decimal" value={p.tree?.growthCm?.max ?? ''} onChange={(e) => setTree('growthCm', { ...p.tree?.growthCm, max: num(e.target.value) })} />
             </Field>
+            {p.type === 'ker' && (
+              <Field label="Spon na živý plot (ks/m)">
+                <input inputMode="decimal" value={p.tree?.hedgePerM ?? ''} onChange={(e) => setTree('hedgePerM', num(e.target.value))} />
+              </Field>
+            )}
+            {p.type !== 'strom' && (
+              <Field label="Spon na plochu (ks/m²)">
+                <input inputMode="decimal" value={p.perM2 ?? ''} onChange={(e) => set('perM2', num(e.target.value))} />
+              </Field>
+            )}
           </div>
         ) : (
           <div className="fields">
@@ -444,11 +456,31 @@ export default function PlantForm() {
 
       {isWoody && (
         <section>
-          <h2>{p.type === 'popinava' ? 'Popínavka' : 'Strom / keř'}</h2>
+          <h2>{p.type === 'popinava' ? 'Popínavka' : p.type === 'ker' ? 'Keř' : 'Strom'}</h2>
           <div className="fields">
-            <Field label="Tvar koruny">
-              <input value={p.tree?.crownShape ?? ''} onChange={(e) => setTree('crownShape', e.target.value)} />
-            </Field>
+            {p.type === 'popinava' ? (
+              <>
+                <Field label="Způsob pnutí">
+                  <select value={p.tree?.climbing ?? ''} onChange={(e) => setTree('climbing', (e.target.value || undefined) as Climbing)}>
+                    <option value="">—</option>
+                    {(Object.keys(CLIMBING_LABELS) as Climbing[]).map((k) => (
+                      <option key={k} value={k}>{CLIMBING_LABELS[k]}</option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="Potřebuje oporu">
+                  <select value={p.tree?.needsSupport == null ? '' : p.tree.needsSupport ? 'ano' : 'ne'} onChange={(e) => setTree('needsSupport', e.target.value === '' ? undefined : e.target.value === 'ano')}>
+                    <option value="">—</option>
+                    <option value="ano">ano</option>
+                    <option value="ne">ne</option>
+                  </select>
+                </Field>
+              </>
+            ) : (
+              <Field label={p.type === 'ker' ? 'Tvar' : 'Tvar koruny'}>
+                <input value={p.tree?.crownShape ?? ''} onChange={(e) => setTree('crownShape', e.target.value)} />
+              </Field>
+            )}
             <Field label="Rychlost růstu">
               <select value={p.tree?.growthRate ?? ''} onChange={(e) => setTree('growthRate', (e.target.value || undefined) as TreeTraits['growthRate'])}>
                 <option value="">—</option>
@@ -476,7 +508,7 @@ export default function PlantForm() {
                 ['krajina', 'Volná krajina'],
                 ['zahrada', 'Zahrada'],
               ] as const
-            ).map(([k, l]) => (
+            ).filter(([k]) => suitabilityFor(p.type).includes(k)).map(([k, l]) => (
               <Field key={k} label={l}>
                 <SuitSelect value={p.tree?.suitability?.[k]} onChange={(v) => setTree('suitability', { ...p.tree?.suitability, [k]: v })} />
               </Field>
@@ -503,7 +535,7 @@ export default function PlantForm() {
             </Field>
           </div>
           <div className="checks">
-            <label><input type="checkbox" checked={!!p.tree?.climate?.klimastrom} onChange={(e) => setTree('climate', { ...p.tree?.climate, klimastrom: e.target.checked })} /> klimastrom</label>
+            {p.type === 'strom' && <label><input type="checkbox" checked={!!p.tree?.climate?.klimastrom} onChange={(e) => setTree('climate', { ...p.tree?.climate, klimastrom: e.target.checked })} /> klimastrom</label>}
             <label><input type="checkbox" checked={!!p.tree?.native} onChange={(e) => setTree('native', e.target.checked)} /> původní v ČR</label>
             <label><input type="checkbox" checked={!!p.tree?.fruitsMess} onChange={(e) => setTree('fruitsMess', e.target.checked)} /> padající plody</label>
             <label><input type="checkbox" checked={!!p.tree?.pollenAllergen} onChange={(e) => setTree('pollenAllergen', e.target.checked)} /> alergenní pyl</label>
@@ -517,6 +549,7 @@ export default function PlantForm() {
           <label><input type="checkbox" checked={!!p.beeFriendly} onChange={(e) => set('beeFriendly', e.target.checked)} /> včelařsky cenná</label>
           <label><input type="checkbox" checked={!!p.toxic} onChange={(e) => set('toxic', e.target.checked)} /> jedovatá</label>
           <label><input type="checkbox" checked={!!p.invasive} onChange={(e) => set('invasive', e.target.checked)} /> invazní</label>
+          {isWoody && <label><input type="checkbox" checked={!!p.dioecious} onChange={(e) => set('dioecious', e.target.checked)} /> dvoudomá (na plody samčí i samičí rostlina)</label>}
         </div>
         <div className="fields">
           <Field label="Použití" wide>

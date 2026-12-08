@@ -18,7 +18,7 @@ import {
   MONTHS,
   CATEGORIES,
   categoryTone,
-  WOODY_CATEGORY_GROUPS,
+  woodyGroupsFor,
   PLANT_TYPE_LABELS,
   plantName,
   type FlowerColor,
@@ -158,10 +158,10 @@ export default function Catalog() {
           {woodyScope && (
             <>
               <label>Kategorie stromů, keřů a popínavých</label>
-              {WOODY_CATEGORY_GROUPS.map((g) => (
+              {woodyGroupsFor(sectionType && isWoodyType(sectionType) ? sectionType : undefined).map((g) => (
                 <div key={g.name} className="catgroup">
                   <small>{g.name}</small>
-                  <Chips options={g.items as readonly Category[]} value={cats} onChange={setCats} label={(c) => `#${lc(c)}`}
+                  <Chips options={g.items} value={cats} onChange={setCats} label={(c) => `#${lc(c)}`}
                     tone={categoryTone} />
                 </div>
               ))}
