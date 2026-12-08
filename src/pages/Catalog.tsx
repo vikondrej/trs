@@ -41,6 +41,12 @@ export default function Catalog() {
   const isDark = useIsDark()
   const plants = useLiveQuery(() => db.plants.toArray(), [])
   const [q, setQ] = useState('')
+  const [tileSize, setTileSize] = useState<TileSize>(() => (localStorage.getItem('tileSize') as TileSize) || 'l')
+  const cycleSize = () => {
+    const next: TileSize = tileSize === 'l' ? 'm' : tileSize === 'm' ? 's' : 'l'
+    setTileSize(next)
+    localStorage.setItem('tileSize', next)
+  }
   const [types, setTypes] = useState<PlantType[]>([])
   const [cats, setCats] = useState<Category[]>([])
   const [light, setLight] = useState<Light[]>([])
@@ -274,7 +280,13 @@ export default function Catalog() {
         />
       )}
 
-      {!showHome && <div className="grid plantgrid">
+      {!showHome && !showFilters && (
+        <button className="backfab sizefab" onClick={cycleSize} aria-label="Velikost karet" title="Velikost karet">
+          <SizeIcon size={tileSize} />
+        </button>
+      )}
+
+      {!showHome && <div className={`grid plantgrid size-${tileSize}`}>
         {list.map((p) => {
           const ph = p.photos[0]
           return (
@@ -289,7 +301,7 @@ export default function Catalog() {
                 {(p.czechName || treeSize(p)) && (
                   <span className="cz">{[p.czechName, treeSize(p) && `(${treeSize(p)})`].filter(Boolean).join(' ')}</span>
                 )}
-                {!!p.categories?.length && (
+                {tileSize === 'l' && !!p.categories?.length && (
                   <span className="tags">
                     {sortCategories(p.categories).slice(0, 4).map((c) => (
                       <span key={c} className={`tag ${categoryTone(c)}`}>#{lc(c)}</span>
@@ -299,14 +311,14 @@ export default function Catalog() {
                     )}
                   </span>
                 )}
-                <span className="meta">
+                {tileSize !== 's' && <span className="meta">
                   {p.flowerColors.slice(0, 4).map((c) => (
                     <i key={c} className="swatch" style={{ background: COLOR_SWATCH[c] }} />
                   ))}
                   {p.bloomMonths.length > 0 &&
                     ` ${[...new Set([Math.min(...p.bloomMonths), Math.max(...p.bloomMonths)])].map((m) => MONTHS[m - 1]).join('–')}`}
                   {heightText(p) && ` · ${heightText(p)}`}
-                </span>
+                </span>}
               </div>
             </Link>
           )
@@ -349,4 +361,22 @@ function photoState(p: { photos: import('../data/types').Photo[]; cultivar?: str
   if (needsCheck(ph)) return 'kontrola'
   if (illustrativeLabel(p, ph)) return 'ilustracni'
   return 'presna'
+}
+
+type TileSize = 'l' | 'm' | 's'
+
+/** Ikona aktuální velikosti karet: 1, 4 nebo 9 políček. */
+function SizeIcon({ size }: { size: TileSize }) {
+  const n = size === 'l' ? 1 : size === 'm' ? 2 : 3
+  const g = 2
+  const c = (20 - g * (n - 1)) / n
+  const cells = []
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < n; j++)
+      cells.push(<rect key={`${i}-${j}`} x={2 + j * (c + g)} y={2 + i * (c + g)} width={c} height={c} rx={n === 1 ? 3 : 1.5} fill="currentColor" />)
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden>
+      {cells}
+    </svg>
+  )
 }

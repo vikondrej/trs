@@ -423,3 +423,14 @@ html.field-focus .backfab { display: none; }
 .checkgrid .cardbody { padding: 8px 10px; display: grid; gap: 4px; }
 .autoph label.check { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 0.95rem; }
 .autoph .row { margin-top: 10px; }
+
+/* Velikost karet v knihovně */
+.sizefab { bottom: calc(92px + env(safe-area-inset-bottom) + 16px + 68px); }
+.plantgrid.size-m { grid-template-columns: repeat(auto-fill, minmax(min(200px, 30vw), 1fr)); }
+.plantgrid.size-m .tile .cardbody { height: 78px; }
+.plantgrid.size-s { grid-template-columns: repeat(auto-fill, minmax(min(130px, 22vw), 1fr)); gap: 10px; }
+.plantgrid.size-s .tile .cardbody { height: 46px; padding: 6px 8px; }
+.plantgrid.size-s .tile .sci { font-size: 0.78rem; }
+.plantgrid.size-s .tile .cz { font-size: 0.7rem; }
+.plantgrid.size-s .tile .favstar { width: 20px; height: 20px; font-size: 12px; top: 5px; right: 5px; }
+.plantgrid.size-s .phbadge { display: none; }
