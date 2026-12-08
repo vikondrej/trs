@@ -225,6 +225,8 @@ export async function importBackup(file: File): Promise<number> {
   // mimo transakci: převod by ji jinak uzavřel
   data.plants = await Promise.all(data.plants.map(dataUrlPhotosToBlobs))
   let n = 0
+  // importované záznamy dostanou čas importu, aby je synchronizace odeslala do cloudu
+  const stamp = Date.now()
   await db.transaction('rw', [db.plants, db.beds, db.plantings, db.moodboards], async () => {
     for (const [table, rows] of [
       [db.plants, data.plants],
@@ -236,7 +238,7 @@ export async function importBackup(file: File): Promise<number> {
         if (table === db.plants) row = normalizePlant(row as Plant)
         const cur = await (table as Dexie.Table<{ id: string; updatedAt: number }, string>).get(row.id)
         if (!cur || cur.updatedAt < row.updatedAt) {
-          await (table as Dexie.Table<{ id: string; updatedAt: number }, string>).put(row)
+          await (table as Dexie.Table<{ id: string; updatedAt: number }, string>).put({ ...row, updatedAt: Math.max(row.updatedAt, stamp) })
           n++
         }
       }

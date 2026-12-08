@@ -101,7 +101,9 @@ async function pushRpc(rows: unknown[]) {
 }
 
 async function push(uid: string) {
-  const since = await getMeta<number>('pushedUpTo', 0)
+  // jednorázově odeslat vše znovu: dřívější importy se staršími časy se do cloudu nedostaly
+  const repushed = await getMeta<boolean>('repushAll1', false)
+  const since = repushed ? await getMeta<number>('pushedUpTo', 0) : 0
   let maxSeen = since
   const rows: { id: string; kind: Kind; data: unknown; updated_at: number; deleted: boolean }[] = []
 
@@ -116,6 +118,7 @@ async function push(uid: string) {
   }
   await pushRpc(rows)
   await setMeta('pushedUpTo', maxSeen)
+  if (!repushed) await setMeta('repushAll1', true)
 
   for (const kind of LATER_KINDS) {
     const key = `pushedUpTo:${kind}`
