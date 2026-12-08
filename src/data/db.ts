@@ -191,6 +191,19 @@ export async function exportBackup(): Promise<Blob> {
   return new Blob([JSON.stringify(data)], { type: 'application/json' })
 }
 
+/** Fotky vložené v záloze jako data URL uložíme jako vlastní fotky (blob), aby se nahrály do úložiště. */
+async function dataUrlPhotosToBlobs(p: Plant): Promise<Plant> {
+  if (!p.photos?.some((ph) => ph.url?.startsWith('data:'))) return p
+  const photos = await Promise.all(
+    p.photos.map(async (ph) => {
+      if (!ph.url?.startsWith('data:')) return ph
+      const blob = await (await fetch(ph.url)).blob()
+      return { ...ph, url: '', blob }
+    }),
+  )
+  return { ...p, photos }
+}
+
 /** Import: záznam se přepíše jen tehdy, když je v záloze novější. */
 export async function importBackup(file: File): Promise<number> {
   const data = JSON.parse(await file.text()) as Backup
@@ -209,6 +222,8 @@ export async function importBackup(file: File): Promise<number> {
     }
     for (const m of data.moodboards ?? []) m.plantIds = m.plantIds.map(fix)
   }
+  // mimo transakci: převod by ji jinak uzavřel
+  data.plants = await Promise.all(data.plants.map(dataUrlPhotosToBlobs))
   let n = 0
   await db.transaction('rw', [db.plants, db.beds, db.plantings, db.moodboards], async () => {
     for (const [table, rows] of [
