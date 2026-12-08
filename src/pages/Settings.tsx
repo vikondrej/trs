@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import Account from '../components/Account'
 import AutoPhotos from '../components/AutoPhotos'
+import Duplicates from '../components/Duplicates'
 import { getThemeMode, setThemeMode, type ThemeMode } from '../theme'
 import { exportBackup, importBackup, requestPersistence } from '../data/db'
 
@@ -81,6 +82,11 @@ export default function Settings() {
       <section>
         <h2>Automatické fotky</h2>
         <AutoPhotos />
+      </section>
+
+      <section>
+        <h2>Duplicitní karty</h2>
+        <Duplicates />
       </section>
 
       <section>

@@ -434,3 +434,4 @@ html.field-focus .backfab { display: none; }
 .plantgrid.size-s .tile .cz { font-size: 0.7rem; }
 .plantgrid.size-s .tile .favstar { width: 20px; height: 20px; font-size: 12px; top: 5px; right: 5px; }
 .plantgrid.size-s .phbadge { display: none; }
+.duplist { margin: 8px 0 12px; padding-left: 18px; line-height: 1.6; }
