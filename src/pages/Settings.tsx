@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Account from '../components/Account'
+import AutoPhotos from '../components/AutoPhotos'
 import { getThemeMode, setThemeMode, type ThemeMode } from '../theme'
 import { exportBackup, importBackup, requestPersistence } from '../data/db'
 
@@ -75,6 +76,11 @@ export default function Settings() {
           ))}
         </div>
         <p className="hint">Automaticky = podle nastavení zařízení.</p>
+      </section>
+
+      <section>
+        <h2>Automatické fotky</h2>
+        <AutoPhotos />
       </section>
 
       <section>

@@ -192,6 +192,13 @@ export interface Photo {
   blob?: Blob
   /** Cesta k vlastní fotce v úložišti Supabase */
   storagePath?: string
+  /** Automaticky doplněná fotka: shoda na úrovni kultivaru, druhu nebo jen rodu */
+  match?: 'kultivar' | 'druh' | 'rod'
+  auto?: boolean
+  /** Co je na fotce (název taxonu / souboru) */
+  taxon?: string
+  /** Uživatel fotku zkontroloval a ponechal */
+  checked?: boolean
 }
 
 export interface SourceRef {
@@ -312,6 +319,8 @@ export interface Plant {
   tree?: TreeTraits
 
   photos: Photo[]
+  /** Kdy se naposledy zkoušelo automatické dohledání fotky */
+  photoAutoAt?: number
   sources: SourceRef[]
 }
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import PhotoImg from '../components/PhotoImg'
+import PhotoImg, { PhotoBadge } from '../components/PhotoImg'
 import { CATEGORIES, WOODY_CATEGORIES, hasCategory, isWoodyType, lc, plantName, type Plant } from '../data/types'
 
 export interface Section {
@@ -174,7 +174,7 @@ function MiniRow({ title, plants }: { title: string; plants: Plant[] }) {
       <div className="hrow">
         {plants.map((p) => (
           <Link key={p.id} to={`/rostlina/${p.id}`} className="minicard">
-            <div className="mthumb">{p.photos[0] ? <PhotoImg photo={p.photos[0]} /> : <span>🌱</span>}</div>
+            <div className="mthumb">{p.photos[0] ? <PhotoImg photo={p.photos[0]} /> : <span>🌱</span>}<PhotoBadge plant={p} photo={p.photos[0]} /></div>
             <strong className="sci">{plantName(p)}</strong>
             {p.czechName && <small>{p.czechName}</small>}
           </Link>

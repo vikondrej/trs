@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import type { ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import PhotoImg, { Attribution } from '../components/PhotoImg'
+import PhotoImg, { Attribution, PhotoBadge } from '../components/PhotoImg'
+import { illustrativeLabel, needsCheck } from '../data/autophoto'
 import { db, deletePlant, savePlant } from '../data/db'
 import {
   COLOR_SWATCH,
@@ -93,7 +94,24 @@ export default function PlantDetail() {
           {p.photos.map((ph) => (
             <figure key={ph.id}>
               <PhotoImg photo={ph} />
+              <PhotoBadge plant={p} photo={ph} />
+              {ph.taxon && (
+                <small className="phtaxon">
+                  Na fotce: <i>{ph.taxon}</i>
+                  {illustrativeLabel(p, ph) ? ` (${illustrativeLabel(p, ph)}, ne přesně tato rostlina)` : ''}
+                </small>
+              )}
               <Attribution photo={ph} />
+              {needsCheck(ph) && (
+                <div className="row phcheck">
+                  <button className="btn" onClick={() => savePlant({ ...p, photos: p.photos.map((x) => (x.id === ph.id ? { ...x, checked: true } : x)) })}>
+                    Fotka sedí
+                  </button>
+                  <button className="btn" onClick={() => savePlant({ ...p, photos: p.photos.filter((x) => x.id !== ph.id) })}>
+                    Odebrat
+                  </button>
+                </div>
+              )}
             </figure>
           ))}
         </div>

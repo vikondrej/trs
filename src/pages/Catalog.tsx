@@ -5,7 +5,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import CatalogHome, { PickTiles, sectionFor, typePicks } from './CatalogHome'
 import BackFab from '../components/BackFab'
 import Chips from '../components/Chips'
-import PhotoImg from '../components/PhotoImg'
+import PhotoImg, { PhotoBadge } from '../components/PhotoImg'
+import { illustrativeLabel, needsCheck } from '../data/autophoto'
 import { db } from '../data/db'
 import { heightText } from '../moodboard/data'
 import { useIsDark } from '../theme'
@@ -47,6 +48,7 @@ export default function Catalog() {
   const [colors, setColors] = useState<FlowerColor[]>([])
   const [months, setMonths] = useState<number[]>([])
   const [roles, setRoles] = useState<BedRole[]>([])
+  const [photoF, setPhotoF] = useState<PhotoFilter[]>([])
   const [habitats, setHabitats] = useState<string[]>([])
   const [showFilters, setShowFilters] = useState(false)
   const [params, setParams] = useSearchParams()
@@ -78,15 +80,16 @@ export default function Catalog() {
       .filter((p) => !months.length || months.some((m) => p.bloomMonths.includes(m)))
       .filter((p) => !roles.length || roles.some((r) => p.roles?.includes(r)))
       .filter((p) => !habitats.length || matchHabitat(habitatsOf(p), habitats))
+      .filter((p) => !photoF.length || photoF.some((f) => photoState(p) === f))
       .sort((a, b) => {
         if (sort === 'height') return heightOf(b) - heightOf(a) || plantName(a).localeCompare(plantName(b), 'cs')
         if (sort === 'bloom') return bloomOf(a) - bloomOf(b) || plantName(a).localeCompare(plantName(b), 'cs')
         return plantName(a).localeCompare(plantName(b), 'cs')
       })
-  }, [plants, q, types, cats, light, moisture, colors, months, roles, habitats, section, sort])
+  }, [plants, q, types, cats, light, moisture, colors, months, roles, habitats, photoF, section, sort])
 
   const activeFilters =
-    types.length + cats.length + light.length + moisture.length + colors.length + months.length + roles.length + habitats.length
+    types.length + cats.length + light.length + moisture.length + colors.length + months.length + roles.length + habitats.length + photoF.length
   const showHome = !section && !q.trim() && activeFilters === 0
   const open = (key: string) => {
     setParams(key ? { k: key } : {})
@@ -94,7 +97,7 @@ export default function Catalog() {
   }
   const goHome = () => {
     setQ('')
-    setTypes([]); setCats([]); setLight([]); setMoisture([]); setColors([]); setMonths([]); setRoles([]); setHabitats([])
+    setTypes([]); setCats([]); setLight([]); setMoisture([]); setColors([]); setMonths([]); setRoles([]); setHabitats([]); setPhotoF([])
     setShowFilters(false)
     open('')
   }
@@ -212,11 +215,13 @@ export default function Catalog() {
             onChange={setMonths}
             label={(m) => MONTHS[m - 1]}
           />
+          <label>Fotka</label>
+          <Chips options={Object.keys(PHOTO_FILTERS) as PhotoFilter[]} value={photoF} onChange={setPhotoF} label={(o) => PHOTO_FILTERS[o]} />
           {activeFilters > 0 && (
             <button
               className="btn link"
               onClick={() => {
-                setTypes([]); setCats([]); setLight([]); setMoisture([]); setColors([]); setMonths([]); setRoles([]); setHabitats([])
+                setTypes([]); setCats([]); setLight([]); setMoisture([]); setColors([]); setMonths([]); setRoles([]); setHabitats([]); setPhotoF([])
               }}
             >
               Zrušit filtry
@@ -277,6 +282,7 @@ export default function Catalog() {
               {p.favorite && <span className="favstar">★</span>}
               <div className="thumb">
                 {ph ? <PhotoImg photo={ph} /> : <span>🌱</span>}
+                <PhotoBadge plant={p} photo={ph} />
               </div>
               <div className="cardbody">
                 <strong className="sci">{plantName(p)}</strong>
@@ -327,4 +333,20 @@ function matchHabitat(plant: string[], wanted: string[]) {
     const base = w.replace(/\d+$/, '')
     return plant.includes(w) || (base !== w && plant.includes(base))
   })
+}
+
+const PHOTO_FILTERS = {
+  presna: 'přesná fotka',
+  ilustracni: 'ilustrační fotka',
+  kontrola: 'ke kontrole',
+  bez: 'bez fotky',
+} as const
+type PhotoFilter = keyof typeof PHOTO_FILTERS
+
+function photoState(p: { photos: import('../data/types').Photo[]; cultivar?: string; species?: string }): PhotoFilter {
+  const ph = p.photos[0]
+  if (!ph) return 'bez'
+  if (needsCheck(ph)) return 'kontrola'
+  if (illustrativeLabel(p, ph)) return 'ilustracni'
+  return 'presna'
 }

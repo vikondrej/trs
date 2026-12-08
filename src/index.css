@@ -125,7 +125,7 @@ input[type='checkbox'] { width: 22px; min-height: 22px; accent-color: var(--gree
 
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
 .card { background: var(--card); border-radius: 18px; overflow: hidden; text-decoration: none; color: inherit; border: 1px solid var(--line); }
-.thumb { aspect-ratio: 4 / 3; background: var(--accent-soft); display: grid; place-items: center; font-size: 2rem; }
+.thumb { position: relative; aspect-ratio: 4 / 3; background: var(--accent-soft); display: grid; place-items: center; font-size: 2rem; }
 .thumb img { width: 100%; height: 100%; object-fit: cover; }
 .cardbody { padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
 .cz { color: var(--muted); font-size: 0.9rem; }
@@ -382,7 +382,7 @@ html.field-focus .tabbar { display: none; }
 
 .hrow { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
 .minicard { flex: none; width: 128px; scroll-snap-align: start; color: inherit; text-decoration: none; display: flex; flex-direction: column; gap: 2px; }
-.minicard .mthumb { width: 128px; height: 128px; border-radius: 12px; overflow: hidden; background: var(--accent-soft); display: grid; place-items: center; font-size: 1.8rem; margin-bottom: 4px; }
+.minicard .mthumb { position: relative; width: 128px; height: 128px; border-radius: 12px; overflow: hidden; background: var(--accent-soft); display: grid; place-items: center; font-size: 1.8rem; margin-bottom: 4px; }
 .minicard .mthumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .minicard strong { font-size: .82rem; line-height: 1.2; }
 .minicard small { color: var(--muted); font-size: .78rem; }
@@ -406,3 +406,20 @@ html.field-focus .backfab { display: none; }
 .habdesc { margin: 6px 0 0; padding-left: 18px; font-size: .82rem; color: var(--muted); line-height: 1.4; } .habdesc b { color: var(--ink); }
 
 .typepicks { margin-bottom: 18px; }
+
+/* štítek ilustrační / ke kontrole fotky */
+.phbadge { position: absolute; left: 6px; bottom: 6px; max-width: calc(100% - 12px); padding: 2px 7px; border-radius: 999px;
+  background: rgba(0, 0, 0, 0.62); color: #fff; font-size: 0.66rem; line-height: 1.5; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.phbadge.check { background: #ff4f1f; }
+.gallery .phbadge { bottom: auto; top: 8px; left: 8px; font-size: 0.75rem; }
+.phtaxon { display: block; font-size: 0.75rem; margin-top: 4px; }
+.phcheck { margin-top: 6px; gap: 8px; }
+.autoph .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 10px 0; }
+.autoph .stats div { background: var(--accent-soft); border-radius: 10px; padding: 8px 10px; }
+.autoph .stats b { display: block; font-size: 1.2rem; }
+.autoph progress { width: 100%; }
+.checkgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.checkgrid .card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.checkgrid .cardbody { padding: 8px 10px; display: grid; gap: 4px; }
+.autoph label.check { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 0.95rem; }
+.autoph .row { margin-top: 10px; }

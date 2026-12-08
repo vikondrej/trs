@@ -7,6 +7,7 @@ import PlantForm from './pages/PlantForm'
 import Beds from './pages/Beds'
 import BedEditor from './pages/BedEditor'
 import Settings from './pages/Settings'
+import PhotoCheck from './pages/PhotoCheck'
 import Moodboards from './pages/Moodboards'
 import MoodboardEditor from './pages/MoodboardEditor'
 import MoodboardPrint from './pages/MoodboardPrint'
@@ -33,6 +34,7 @@ export default function App() {
             <Route path="/moodboardy/:id" element={<MoodboardEditor />} />
             <Route path="/moodboardy/:id/tisk" element={<MoodboardPrint />} />
             <Route path="/nastaveni" element={<Settings />} />
+            <Route path="/fotky-kontrola" element={<PhotoCheck />} />
           </Routes>
         </main>
         <RouteBackFab />
