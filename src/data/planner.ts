@@ -25,24 +25,51 @@ export const rectShape = (w: number, h: number) => [
   { x: 0, y: h },
 ]
 
-/** Spon (ks/m²): zadaný, jinak odvozený ze šířky trsu. */
-export function densityOf(p: Plant): number | undefined {
-  if (p.perM2) return p.perM2
-  if (p.widthCm) return 1 / (p.widthCm / 100) ** 2
-  return undefined
+/** Skutečná šířka jedné rostliny v metrech (trs trvalky, koruna keře či stromu). */
+export function plantWidthM(p: Plant): number {
+  const tw = p.tree?.widthM
+  const woody = tw?.max ?? tw?.min
+  if (woody) return woody
+  if (p.widthCm) return p.widthCm / 100
+  if (p.perM2) return 1 / Math.sqrt(p.perM2)
+  return p.type === 'strom' ? 6 : p.type === 'ker' ? 1.5 : 0.4
+}
+
+/** Vzdálenost mezi rostlinami ve skupině (m): ze sponu, jinak šířka rostliny. */
+export function spacingM(p: Plant): number {
+  return p.perM2 ? 1 / Math.sqrt(p.perM2) : plantWidthM(p)
+}
+
+/** Spon (ks/m²): zadaný, jinak odvozený ze šířky rostliny. */
+export function densityOf(p: Plant): number {
+  return p.perM2 || 1 / spacingM(p) ** 2
 }
 
 /** Počet kusů pro skupinu daného poloměru. */
 export function countFor(p: Plant, radius: number): number {
-  const d = densityOf(p)
-  if (!d) return 1
-  return Math.max(1, Math.round(Math.PI * radius * radius * d))
+  return Math.max(1, Math.round(Math.PI * radius * radius * densityOf(p)))
 }
 
-/** Výchozí poloměr nové skupiny: zhruba 3 rostliny, aspoň 25 cm. */
+/** Rostlina se sází jednotlivě (strom, keř bez plošného sponu). */
+export const isSpecimen = (p: Plant) => p.type === 'strom' || ((p.type === 'ker' || p.type === 'popinava') && !p.perM2)
+
+/** Výchozí poloměr nové skupiny: solitér = šířka koruny, trvalky skupina zhruba 5 ks. */
 export function defaultRadius(p: Plant): number {
-  const w = p.widthCm ? p.widthCm / 100 : 0.4
-  return Math.max(0.25, Math.round(w * 0.9 * 20) / 20)
+  if (isSpecimen(p)) return Math.max(0.15, plantWidthM(p) / 2)
+  const r = Math.sqrt(5 / (Math.PI * densityOf(p)))
+  return Math.max(spacingM(p) / 2, Math.round(r * 20) / 20)
+}
+
+/** Rozmístění kusů ve skupině (slunečnicový vzor), souřadnice relativně ke středu. */
+export function dotsFor(count: number, radius: number): { x: number; y: number }[] {
+  if (count <= 1) return [{ x: 0, y: 0 }]
+  const out = []
+  const golden = Math.PI * (3 - Math.sqrt(5))
+  for (let i = 0; i < count; i++) {
+    const r = radius * Math.sqrt((i + 0.5) / count)
+    out.push({ x: Math.cos(i * golden) * r, y: Math.sin(i * golden) * r })
+  }
+  return out
 }
 
 export function fitsBed(p: Plant, b: Bed): { ok: boolean; reasons: string[] } {

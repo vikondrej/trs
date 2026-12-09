@@ -29,5 +29,7 @@ const ROOTS = ['/', '/zahony', '/moodboardy', '/projekty', '/nastaveni']
 export function RouteBackFab() {
   const loc = useLocation()
   if (ROOTS.includes(loc.pathname)) return null
+  // plánovač má vlastní tlačítko zpět v hlavičce
+  if (/^\/zahony\/[^/]+$/.test(loc.pathname)) return null
   return <BackFab />
 }
