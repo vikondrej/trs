@@ -1,7 +1,8 @@
 import Wordmark from '../components/Wordmark'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSessionState } from '../components/useSessionState'
+import { Link, useNavigationType, useSearchParams } from 'react-router-dom'
 import CatalogHome, { PickTiles, sectionFor, typePicks } from './CatalogHome'
 import BackFab from '../components/BackFab'
 import Chips from '../components/Chips'
@@ -40,22 +41,25 @@ import {
 export default function Catalog() {
   const isDark = useIsDark()
   const plants = useLiveQuery(() => db.plants.toArray(), [])
-  const [q, setQ] = useState('')
+  const navType = useNavigationType()
+  // po návratu zpět (z detailu rostliny) zůstane hledání i filtry; nový příchod začíná od začátku
+  const [keep] = useState(() => navType === 'POP')
+  const [q, setQ] = useSessionState('q', '', keep)
   const [tileSize, setTileSize] = useState<TileSize>(() => (localStorage.getItem('tileSize') as TileSize) || 'l')
   const cycleSize = () => {
     const next: TileSize = tileSize === 'l' ? 'm' : tileSize === 'm' ? 's' : 'l'
     setTileSize(next)
     localStorage.setItem('tileSize', next)
   }
-  const [types, setTypes] = useState<PlantType[]>([])
-  const [cats, setCats] = useState<Category[]>([])
-  const [light, setLight] = useState<Light[]>([])
-  const [moisture, setMoisture] = useState<Moisture[]>([])
-  const [colors, setColors] = useState<FlowerColor[]>([])
-  const [months, setMonths] = useState<number[]>([])
-  const [roles, setRoles] = useState<BedRole[]>([])
-  const [photoF, setPhotoF] = useState<PhotoFilter[]>([])
-  const [habitats, setHabitats] = useState<string[]>([])
+  const [types, setTypes] = useSessionState<PlantType[]>('types', [], keep)
+  const [cats, setCats] = useSessionState<Category[]>('cats', [], keep)
+  const [light, setLight] = useSessionState<Light[]>('light', [], keep)
+  const [moisture, setMoisture] = useSessionState<Moisture[]>('moisture', [], keep)
+  const [colors, setColors] = useSessionState<FlowerColor[]>('colors', [], keep)
+  const [months, setMonths] = useSessionState<number[]>('months', [], keep)
+  const [roles, setRoles] = useSessionState<BedRole[]>('roles', [], keep)
+  const [photoF, setPhotoF] = useSessionState<PhotoFilter[]>('photoF', [], keep)
+  const [habitats, setHabitats] = useSessionState<string[]>('habitats', [], keep)
   const [showFilters, setShowFilters] = useState(false)
   const [params, setParams] = useSearchParams()
   const sectionKey = params.get('k') ?? ''
@@ -64,7 +68,7 @@ export default function Catalog() {
   const scope: PlantType[] = sectionType ? [sectionType] : types
   const perennialScope = !scope.length || scope.some((t) => t === 'trvalka' || t === 'jina')
   const woodyScope = !scope.length || scope.some((t) => isWoodyType(t))
-  const [sort, setSort] = useState<'name' | 'height' | 'bloom'>('name')
+  const [sort, setSort] = useSessionState<'name' | 'height' | 'bloom'>('sort', 'name', keep)
 
   const list = useMemo(() => {
     const needle = q.trim().toLowerCase()

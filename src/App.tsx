@@ -14,6 +14,7 @@ import MoodboardPrint from './pages/MoodboardPrint'
 import Projects from './pages/Projects'
 import ProjectDetail from './pages/ProjectDetail'
 import { RouteBackFab } from './components/BackFab'
+import ScrollMemory from './components/ScrollMemory'
 import { IconLibrary, IconMoodboard, IconPlanner, IconProject, IconSettings } from './components/Icons'
 
 export default function App() {
@@ -23,6 +24,7 @@ export default function App() {
 
   return (
     <HashRouter>
+      <ScrollMemory />
       <div className="app">
         <main>
           <Routes>
