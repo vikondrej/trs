@@ -12,6 +12,9 @@ import {
   fitsBed,
   isSpecimen,
   maxHeight,
+  mixCounts,
+  mixPoints,
+  mixTotal,
   plantWidthM,
   polygonArea,
   rectShape,
@@ -32,6 +35,7 @@ import {
   type Plant,
   type PlantType,
   type Planting,
+  type PlantMix,
 } from '../data/types'
 
 type Tab = 'pridat' | 'nakup' | 'kontrola' | 'zahon'
@@ -139,6 +143,8 @@ export default function BedEditor() {
   const v = view ?? { cx: w / 2, cy: h / 2, z: 60 }
   const vb = { x: v.cx - box.w / 2 / v.z, y: v.cy - box.h / 2 / v.z, w: box.w / v.z || 1, h: box.h / v.z || 1 }
   const px = 1 / v.z // 1 obrazovkový pixel v metrech
+  // karta výběru se ukáže na opačné straně než vybraná skupina, aby ji nezakrývala
+  const cardSide = sel && (sel.x - vb.x) * v.z < box.w / 2 ? ' right' : ''
 
   // ---------- gesta ----------
   function toWorld(clientX: number, clientY: number) {
@@ -244,7 +250,39 @@ export default function BedEditor() {
     setSelected(pl.id)
     setArmed(null)
   }
+  async function addMix() {
+    const s = Math.min(1, w, h)
+    const pl: Planting = {
+      id: newId(),
+      updatedAt: Date.now(),
+      bedId: bed!.id,
+      plantId: '',
+      x: Math.round(Math.min(w - s / 2, Math.max(s / 2, v.cx)) * 20) / 20,
+      y: Math.round(Math.min(h - s / 2, Math.max(s / 2, v.cy)) * 20) / 20,
+      radius: s / 2,
+      count: 7,
+      mix: { w: s, h: s, density: 7, seed: Math.floor(Math.random() * 1e9), members: [] },
+    }
+    await savePlanting(pl)
+    setSelected(pl.id)
+    setArmed(null)
+  }
+  const saveMix = (pl: Planting, patch: Partial<PlantMix>) => {
+    const mix = { ...pl.mix!, ...patch }
+    return savePlanting({
+      ...pl,
+      mix,
+      count: mixTotal(mix),
+      radius: Math.hypot(mix.w, mix.h) / 2,
+      plantId: mix.members[0]?.plantId ?? '',
+    })
+  }
+  async function addToMix(p: Plant) {
+    if (!sel?.mix || sel.mix.members.some((m) => m.plantId === p.id)) return
+    await saveMix(sel, { members: [...sel.mix.members, { plantId: p.id, share: 3 }] })
+  }
   function arm(p: Plant) {
+    if (sel?.mix) return addToMix(p)
     setArmed(p.id)
     setSelected(null)
     setSheetOpen(false)
@@ -316,6 +354,35 @@ export default function BedEditor() {
               <polygon points={bed.shape.map((p) => `${p.x},${p.y}`).join(' ')} className="bedshape" strokeWidth={2 * px} />
               {grid}
               {plantings.map((pl) => {
+                if (pl.mix) {
+                  const pos = dragPos?.id === pl.id ? dragPos : pl
+                  const mx = pl.mix
+                  const isSel = pl.id === selected
+                  const sp = 1 / Math.sqrt(mx.density)
+                  const lbl = 12 * px
+                  return (
+                    <g key={pl.id} data-pl={pl.id} className={`grp mix${isSel ? ' sel' : ''}${warnedIds.has(pl.id) ? ' warn' : ''}`}>
+                      <rect x={pos.x - mx.w / 2} y={pos.y - mx.h / 2} width={mx.w} height={mx.h} rx={Math.min(mx.w, mx.h) * 0.08} className="area" strokeWidth={(isSel ? 3 : 1.5) * px} strokeDasharray={`${7 * px} ${4 * px}`} />
+                      {mixPoints(mx).map((d, i) => {
+                        const p = plants.get(d.plantId)
+                        const r = Math.min((p ? plantWidthM(p) : sp) / 2, sp * 0.45)
+                        return (
+                          <g key={i}>
+                            <circle cx={pos.x + d.x} cy={pos.y + d.y} r={r} fill={fillFor(p, month)} className="dot" strokeWidth={px} />
+                            {r * v.z > 11 && p && (
+                              <text x={pos.x + d.x} y={pos.y + d.y} fontSize={Math.min(r * 0.75, 11 * px)} className="cnt">{shortCode(p)}</text>
+                            )}
+                          </g>
+                        )
+                      })}
+                      {mx.w * v.z > 60 && (
+                        <text x={pos.x} y={pos.y - mx.h / 2 - lbl * 0.9} fontSize={lbl}>
+                          Směs · {mx.members.length} druhů · {pl.count} ks
+                        </text>
+                      )}
+                    </g>
+                  )
+                }
                 const p = plants.get(pl.plantId)
                 const pos = dragPos?.id === pl.id ? dragPos : pl
                 const isSel = pl.id === selected
@@ -362,8 +429,10 @@ export default function BedEditor() {
             </div>
           )}
 
-          {sel && selPlant && !armed && (
-            <div className="selcard">
+          {sel?.mix && !armed && <MixCard side={cardSide} pl={sel} plants={plants} bedW={w} bedH={h} month={month} onSave={saveMix} onClose={() => setSelected(null)} onDelete={async () => { await deletePlanting(sel.id); setSelected(null) }} />}
+
+          {sel && selPlant && !sel.mix && !armed && (
+            <div className={`selcard${cardSide}`}>
               <div className="selhead">
                 <span className="mini">{selPlant.photos[0] ? <PhotoImg photo={selPlant.photos[0]} /> : '🌱'}</span>
                 <div>
@@ -446,7 +515,12 @@ export default function BedEditor() {
               <label className="checks">
                 <input type="checkbox" checked={onlyFit} onChange={(e) => setOnlyFit(e.target.checked)} /> jen vhodné pro stanoviště ({LIGHT_LABELS[bed.light].toLowerCase()}, {MOISTURE_LABELS[bed.moisture].toLowerCase()})
               </label>
-              <p className="hint">Ťukni na rostlinu a pak do záhonu, kam ji chceš dát. Tlačítko + ji dá doprostřed pohledu.</p>
+              {sel?.mix ? (
+                <p className="hint mixhint">Vybraná je směs: ťuknutím na rostlinu ji přidáš do směsi.</p>
+              ) : (
+                <p className="hint">Ťukni na rostlinu a pak do záhonu, kam ji chceš dát. Tlačítko + ji dá doprostřed pohledu.</p>
+              )}
+              <button className="btn mixbtn" onClick={addMix}>+ Nová směs (divoká výsadba)</button>
               {candidates.length === 0 && <p className="hint">Žádná rostlina. Zkus vypnout filtr nebo změnit typ.</p>}
               <ul className="picklist">
                 {candidates.slice(0, limit).map((p) => (
@@ -461,7 +535,7 @@ export default function BedEditor() {
                         </small>
                       </span>
                     </button>
-                    <button className="plus" onClick={() => addPlant(p)} aria-label="Přidat doprostřed">+</button>
+                    <button className="plus" onClick={() => (sel?.mix ? addToMix(p) : addPlant(p))} aria-label={sel?.mix ? 'Přidat do směsi' : 'Přidat doprostřed'}>+</button>
                   </li>
                 ))}
               </ul>
@@ -583,5 +657,87 @@ function BedSettings({ bed, onDelete }: { bed: Bed; onDelete: () => void }) {
         </button>
       </div>
     </form>
+  )
+}
+
+function MixCard({
+  side,
+  pl,
+  plants,
+  bedW,
+  bedH,
+  month,
+  onSave,
+  onClose,
+  onDelete,
+}: {
+  side: string
+  pl: Planting
+  plants: Map<string, Plant>
+  bedW: number
+  bedH: number
+  month: number | null
+  onSave: (pl: Planting, patch: Partial<PlantMix>) => Promise<unknown>
+  onClose: () => void
+  onDelete: () => void
+}) {
+  const mx = pl.mix!
+  const counts = mixCounts(mx)
+  const sum = mx.members.reduce((a, m) => a + m.share, 0) || 1
+  const setShare = (id: string, share: number) =>
+    onSave(pl, { members: mx.members.map((m) => (m.plantId === id ? { ...m, share: Math.max(1, Math.min(10, share)) } : m)) })
+  const area = mx.w * mx.h
+  const dim = (k: 'w' | 'h', max: number) => (
+    <label className="field">
+      <span>{k === 'w' ? 'Šířka' : 'Hloubka'}: {m2(mx[k])} m</span>
+      <input type="range" min={0.3} max={Math.max(1, max)} step={0.1} value={mx[k]} onChange={(e) => onSave(pl, { [k]: Number(e.target.value) })} />
+    </label>
+  )
+  return (
+    <div className={`selcard mixcard${side}`}>
+      <div className="selhead">
+        <div>
+          <strong>Směs – divoká výsadba</strong>
+          <div className="meta">
+            {m2(area)} m² · {pl.count} ks celkem · {mx.members.length ? `${mx.members.length} druhů` : 'zatím bez druhů'}
+          </div>
+        </div>
+        <button className="selx" onClick={onClose} aria-label="Zavřít">×</button>
+      </div>
+      <div className="mixdims">
+        {dim('w', bedW)}
+        {dim('h', bedH)}
+      </div>
+      <div className="row">
+        <span className="meta">Hustota</span>
+        <div className="counter">
+          <button className="btn" onClick={() => onSave(pl, { density: Math.max(1, mx.density - 1) })}>−</button>
+          <span>{mx.density} ks/m²</span>
+          <button className="btn" onClick={() => onSave(pl, { density: mx.density + 1 })}>+</button>
+        </div>
+        <button className="btn" onClick={() => onSave(pl, { seed: Math.floor(Math.random() * 1e9) })}>Zamíchat</button>
+      </div>
+      {mx.members.length === 0 && <p className="hint">Přidej druhy ťuknutím na rostliny v seznamu.</p>}
+      <ul className="mixlist">
+        {mx.members.map((m) => {
+          const p = plants.get(m.plantId)
+          return (
+            <li key={m.plantId}>
+              <span className="sw" style={{ background: fillFor(p, month) }} />
+              <span className="nm">
+                <em>{p ? plantName(p) : '?'}</em>
+                <small>{counts.get(m.plantId) ?? 0} ks · {Math.round((m.share / sum) * 100)} %</small>
+              </span>
+              <button className="btn sm" onClick={() => setShare(m.plantId, m.share - 1)} aria-label="Méně">−</button>
+              <button className="btn sm" onClick={() => setShare(m.plantId, m.share + 1)} aria-label="Více">+</button>
+              <button className="btn sm danger-inline" onClick={() => onSave(pl, { members: mx.members.filter((x) => x.plantId !== m.plantId) })} aria-label="Odebrat ze směsi">×</button>
+            </li>
+          )
+        })}
+      </ul>
+      <div className="row">
+        <button className="btn danger-inline" onClick={onDelete}>Odebrat směs</button>
+      </div>
+    </div>
   )
 }

@@ -93,6 +93,12 @@ export async function mergeGroup(g: DupGroup): Promise<Plant> {
     const gone = g.plants.filter((p) => p.id !== keep.id).map((p) => p.id)
     for (const id of gone) await db.plants.update(id, { deleted: true, updatedAt: now })
     await db.plantings.where('plantId').anyOf(gone).modify({ plantId: keep.id, updatedAt: now })
+    await db.plantings.toCollection().modify((pl) => {
+      if (pl.mix?.members.some((m) => gone.includes(m.plantId))) {
+        pl.mix.members = pl.mix.members.map((m) => (gone.includes(m.plantId) ? { ...m, plantId: keep.id } : m))
+        pl.updatedAt = now
+      }
+    })
     for (const t of [db.moodboards, db.projects] as const)
       for (const m of await (t as typeof db.moodboards).toArray())
         if (m.plantIds.some((id) => gone.includes(id)))

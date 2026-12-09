@@ -87,6 +87,10 @@ export async function fixNonUuidIds(): Promise<number> {
         pl.plantId = map.get(pl.plantId)!
         pl.updatedAt = Date.now()
       }
+      if (pl.mix?.members.some((m) => map.has(m.plantId))) {
+        pl.mix.members = pl.mix.members.map((m) => ({ ...m, plantId: map.get(m.plantId) ?? m.plantId }))
+        pl.updatedAt = Date.now()
+      }
     })
     for (const t of [db.moodboards, db.projects] as const)
       await (t as typeof db.moodboards).toCollection().modify((m) => {

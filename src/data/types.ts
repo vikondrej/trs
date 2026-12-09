@@ -408,6 +408,19 @@ export interface Planting {
   /** Poloměr skupiny v metrech */
   radius: number
   count: number
+  /** Směs (divoká výsadba): obdélník w × h se středem x, y, druhy náhodně rozmístěné podle podílů */
+  mix?: PlantMix
+}
+
+export interface PlantMix {
+  w: number
+  h: number
+  /** Celková hustota ks/m² */
+  density: number
+  /** Semínko náhodného rozmístění (Zamíchat = nové číslo) */
+  seed: number
+  /** Podíl druhu = váha (např. 1–10), přepočítá se na procenta */
+  members: { plantId: string; share: number }[]
 }
 
 /** Projekt: pojmenovaný sortiment rostlin, ze kterého vzniká záhon nebo moodboard. */

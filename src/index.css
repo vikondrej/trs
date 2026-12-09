@@ -504,3 +504,19 @@ html.field-focus .backfab { display: none; }
 .planner .picklist button.pickmain { border-bottom: 0; }
 .addpanel .checks { flex-wrap: nowrap; align-items: center; gap: 8px; margin: 4px 0; font-size: 0.9rem; }
 .addpanel .checks input { flex: none; }
+/* směs */
+.grp.mix .area { fill: var(--card); fill-opacity: 0.45; stroke: rgba(0,0,0,.5); }
+.grp.mix.sel .area { stroke: var(--ink); }
+.mixbtn { width: 100%; margin: 4px 0 6px; }
+.mixhint { color: var(--ink); font-weight: 600; }
+.mixcard { max-height: calc(100% - 20px); overflow-y: auto; }
+.mixdims { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mixlist { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.mixlist li { display: flex; align-items: center; gap: 6px; }
+.mixlist .sw { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(0,0,0,.3); flex: none; }
+.mixlist .nm { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.mixlist .nm em { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mixlist small { color: var(--muted); }
+.btn.sm { min-width: 34px; min-height: 34px; padding: 0 8px; }
+.selcard.right { left: auto; right: 64px; }
+.selcard { width: min(440px, calc(100% - 74px)); }

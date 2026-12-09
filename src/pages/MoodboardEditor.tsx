@@ -31,7 +31,7 @@ export default function MoodboardEditor() {
   async function addFromBed(bedId: string) {
     if (!bedId) return
     const pl = await db.plantings.where('bedId').equals(bedId).toArray()
-    const ids = [...new Set(pl.filter((p) => !p.deleted).map((p) => p.plantId))].filter((x) => !selected.has(x))
+    const ids = [...new Set(pl.filter((p) => !p.deleted).flatMap((p) => (p.mix ? p.mix.members.map((m) => m.plantId) : [p.plantId])))].filter((x) => !selected.has(x))
     if (ids.length) await update({ plantIds: [...mb!.plantIds, ...ids] })
   }
 
