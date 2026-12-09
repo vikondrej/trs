@@ -28,7 +28,7 @@ export const rectShape = (w: number, h: number) => [
 /** Skutečná šířka jedné rostliny v metrech (trs trvalky, koruna keře či stromu). */
 export function plantWidthM(p: Plant): number {
   const tw = p.tree?.widthM
-  const woody = tw?.max ?? tw?.min
+  const woody = tw?.min ?? tw?.max // rozmezí koruny: začíná se menší hodnotou
   if (woody) return woody
   if (p.widthCm) return p.widthCm / 100
   if (p.perM2) return 1 / Math.sqrt(p.perM2)
