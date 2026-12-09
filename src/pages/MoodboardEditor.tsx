@@ -12,6 +12,7 @@ export default function MoodboardEditor() {
   const mb = useLiveQuery(() => db.moodboards.get(id!), [id])
   const plants = useLiveQuery(() => db.plants.toArray(), [])
   const beds = useLiveQuery(() => db.beds.toArray(), [])
+  const projects = useLiveQuery(() => db.projects.toArray(), [])
   const [q, setQ] = useState('')
   const [type, setType] = useState<PlantType | ''>('')
   const [adding, setAdding] = useState(false)
@@ -31,6 +32,13 @@ export default function MoodboardEditor() {
     if (!bedId) return
     const pl = await db.plantings.where('bedId').equals(bedId).toArray()
     const ids = [...new Set(pl.filter((p) => !p.deleted).map((p) => p.plantId))].filter((x) => !selected.has(x))
+    if (ids.length) await update({ plantIds: [...mb!.plantIds, ...ids] })
+  }
+
+  async function addFromProject(pid: string) {
+    const pr = pid && (await db.projects.get(pid))
+    if (!pr) return
+    const ids = pr.plantIds.filter((x) => byId.has(x) && !selected.has(x))
     if (ids.length) await update({ plantIds: [...mb!.plantIds, ...ids] })
   }
 
@@ -69,6 +77,14 @@ export default function MoodboardEditor() {
             <option key={b.id} value={b.id}>{b.name}</option>
           ))}
         </select>
+        {(projects ?? []).some((p) => !p.deleted) && (
+          <select className="btn" value="" onChange={(e) => addFromProject(e.target.value)}>
+            <option value="">+ Přidat z projektu…</option>
+            {(projects ?? []).filter((p) => !p.deleted).map((p) => (
+              <option key={p.id} value={p.id}>{p.name}</option>
+            ))}
+          </select>
+        )}
       </div>
 
       {adding && (

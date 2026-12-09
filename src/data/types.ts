@@ -390,6 +390,8 @@ export interface Bed {
   shape: { x: number; y: number }[]
   light: Light
   moisture: Moisture
+  /** Projekt, ze kterého se nabízí sortiment v plánovači */
+  projectId?: string
   soil?: string
   orientation?: string
   notes?: string
@@ -406,6 +408,15 @@ export interface Planting {
   /** Poloměr skupiny v metrech */
   radius: number
   count: number
+}
+
+/** Projekt: pojmenovaný sortiment rostlin, ze kterého vzniká záhon nebo moodboard. */
+export interface Project {
+  id: string
+  updatedAt: number
+  deleted?: boolean
+  name: string
+  plantIds: string[]
 }
 
 /** Výběr rostlin pro moodboard (export na A3). */

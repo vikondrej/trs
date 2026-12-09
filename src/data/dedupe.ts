@@ -57,7 +57,7 @@ function fill<T>(base: T, other: T): T {
 export async function mergeGroup(g: DupGroup): Promise<Plant> {
   const used = new Set<string>()
   for (const pl of await db.plantings.toArray()) if (!pl.deleted) used.add(pl.plantId)
-  for (const m of await db.moodboards.toArray()) if (!m.deleted) m.plantIds.forEach((id) => used.add(id))
+  for (const m of [...(await db.moodboards.toArray()), ...(await db.projects.toArray())]) if (!m.deleted) m.plantIds.forEach((id) => used.add(id))
   // nejnovější data mají přednost, ID ponecháme z použitého (jinak nejstaršího) záznamu
   const byNew = [...g.plants].sort((a, b) => b.updatedAt - a.updatedAt)
   const keep = g.plants.find((p) => used.has(p.id)) ?? [...g.plants].sort((a, b) => a.updatedAt - b.updatedAt)[0]
@@ -88,14 +88,15 @@ export async function mergeGroup(g: DupGroup): Promise<Plant> {
     notes: notes.join('\n\n— sloučeno z duplicitní karty —\n\n'),
   }
   if (!out.synonyms?.length) delete out.synonyms
-  await db.transaction('rw', [db.plants, db.plantings, db.moodboards], async () => {
+  await db.transaction('rw', [db.plants, db.plantings, db.moodboards, db.projects], async () => {
     await db.plants.put(out)
     const gone = g.plants.filter((p) => p.id !== keep.id).map((p) => p.id)
     for (const id of gone) await db.plants.update(id, { deleted: true, updatedAt: now })
     await db.plantings.where('plantId').anyOf(gone).modify({ plantId: keep.id, updatedAt: now })
-    for (const m of await db.moodboards.toArray())
-      if (m.plantIds.some((id) => gone.includes(id)))
-        await db.moodboards.put({ ...m, plantIds: uniq(m.plantIds.map((id) => (gone.includes(id) ? keep.id : id))), updatedAt: now })
+    for (const t of [db.moodboards, db.projects] as const)
+      for (const m of await (t as typeof db.moodboards).toArray())
+        if (m.plantIds.some((id) => gone.includes(id)))
+          await (t as typeof db.moodboards).put({ ...m, plantIds: uniq(m.plantIds.map((id) => (gone.includes(id) ? keep.id : id))), updatedAt: now })
   })
   return out
 }

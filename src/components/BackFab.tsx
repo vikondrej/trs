@@ -23,7 +23,7 @@ export default function BackFab({ onClick }: { onClick?: () => void }) {
   )
 }
 
-const ROOTS = ['/', '/zahony', '/moodboardy', '/nastaveni']
+const ROOTS = ['/', '/zahony', '/moodboardy', '/projekty', '/nastaveni']
 
 /** Tlačítko zpět pro všechny podstránky (Knihovna si řídí vlastní). */
 export function RouteBackFab() {

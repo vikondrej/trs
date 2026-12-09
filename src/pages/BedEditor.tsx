@@ -45,11 +45,12 @@ export default function BedEditor() {
   const bed = useLiveQuery(() => db.beds.get(id!), [id])
   const allPlantings = useLiveQuery(() => db.plantings.where('bedId').equals(id!).toArray(), [id])
   const allPlants = useLiveQuery(() => db.plants.toArray(), [])
+  const projects = useLiveQuery(() => db.projects.toArray(), [])
 
   const [selected, setSelected] = useState<string | null>(null)
   const [month, setMonth] = useState<number | null>(null)
   const [tab, setTab] = useState<Tab>('pridat')
-  const [onlyFit, setOnlyFit] = useState(true)
+  const [fitChoice, setOnlyFit] = useState<boolean | null>(null)
   const [q, setQ] = useState('')
   const [drag, setDrag] = useState<{ id: string; x: number; y: number; dx: number; dy: number } | null>(null)
   const svgRef = useRef<SVGSVGElement>(null)
@@ -119,7 +120,13 @@ export default function BedEditor() {
     setSelected(pl.id)
   }
 
+  // u záhonu z projektu se nejdřív ukáže celý sortiment projektu
+  const onlyFit = fitChoice ?? !bed.projectId
+  const liveProjects = (projects ?? []).filter((p) => !p.deleted)
+  const project = bed.projectId ? liveProjects.find((p) => p.id === bed.projectId) : undefined
+  const inProject = project && new Set(project.plantIds)
   const candidates = [...plants.values()]
+    .filter((p) => !inProject || inProject.has(p.id))
     .filter((p) => !onlyFit || fitsBed(p, bed).ok)
     .filter((p) => {
       const n = q.trim().toLowerCase()
@@ -250,6 +257,14 @@ export default function BedEditor() {
 
           {tab === 'pridat' && (
             <div className="panel">
+              {liveProjects.length > 0 && (
+                <select value={project?.id ?? ''} onChange={(e) => saveBed({ ...bed, projectId: e.target.value || undefined })}>
+                  <option value="">Sortiment: celá knihovna</option>
+                  {liveProjects.map((p) => (
+                    <option key={p.id} value={p.id}>Sortiment: projekt {p.name}</option>
+                  ))}
+                </select>
+              )}
               <input type="search" placeholder="Hledat rostlinu…" value={q} onChange={(e) => setQ(e.target.value)} />
               <label className="checks">
                 <input type="checkbox" checked={onlyFit} onChange={(e) => setOnlyFit(e.target.checked)} /> jen vhodné pro stanoviště

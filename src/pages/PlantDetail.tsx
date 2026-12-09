@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import PhotoImg, { Attribution, PhotoBadge } from '../components/PhotoImg'
 import { illustrativeLabel, needsCheck } from '../data/autophoto'
 import { db, deletePlant, savePlant } from '../data/db'
+import AddToProject from '../components/AddToProject'
 import {
   COLOR_SWATCH,
   LIGHT_LABELS,
@@ -62,6 +63,7 @@ export default function PlantDetail() {
 
   return (
     <div className="page detail">
+      <AddToProject plantId={p.id} />
       <header className="pagehead">
         <div>
           <h1 className="sci">

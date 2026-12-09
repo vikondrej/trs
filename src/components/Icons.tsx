@@ -53,3 +53,12 @@ export const IconSettings = () => (
     </g>
   </svg>
 )
+
+/** Projekt: plná složka se světlým štítkem (sortiment rostlin). */
+export const IconProject = () => (
+  <svg {...base}>
+    <path fill="currentColor" d="M3 6.5A2.5 2.5 0 0 1 5.5 4h4l2 2.2h7A2.5 2.5 0 0 1 21 8.7v8.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z" />
+    <rect x="7" y="11.2" width="10" height="2" rx="1" fill="var(--badge-bg)" />
+    <rect x="7" y="14.8" width="6" height="2" rx="1" fill="var(--badge-bg)" />
+  </svg>
+)

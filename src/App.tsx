@@ -11,8 +11,10 @@ import PhotoCheck from './pages/PhotoCheck'
 import Moodboards from './pages/Moodboards'
 import MoodboardEditor from './pages/MoodboardEditor'
 import MoodboardPrint from './pages/MoodboardPrint'
+import Projects from './pages/Projects'
+import ProjectDetail from './pages/ProjectDetail'
 import { RouteBackFab } from './components/BackFab'
-import { IconLibrary, IconMoodboard, IconPlanner, IconSettings } from './components/Icons'
+import { IconLibrary, IconMoodboard, IconPlanner, IconProject, IconSettings } from './components/Icons'
 
 export default function App() {
   useEffect(() => {
@@ -33,6 +35,8 @@ export default function App() {
             <Route path="/moodboardy" element={<Moodboards />} />
             <Route path="/moodboardy/:id" element={<MoodboardEditor />} />
             <Route path="/moodboardy/:id/tisk" element={<MoodboardPrint />} />
+            <Route path="/projekty" element={<Projects />} />
+            <Route path="/projekty/:id" element={<ProjectDetail />} />
             <Route path="/nastaveni" element={<Settings />} />
             <Route path="/fotky-kontrola" element={<PhotoCheck />} />
           </Routes>
@@ -50,6 +54,10 @@ export default function App() {
           <NavLink to="/moodboardy">
             <span className="badge"><IconMoodboard /></span>
             Palety
+          </NavLink>
+          <NavLink to="/projekty">
+            <span className="badge"><IconProject /></span>
+            Projekt
           </NavLink>
           <NavLink to="/nastaveni">
             <span className="badge"><IconSettings /></span>

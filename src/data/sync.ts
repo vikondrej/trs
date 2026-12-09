@@ -1,7 +1,7 @@
 // Synchronizace přes Supabase: offline-first, poslední změna vyhrává.
 import { createClient, type Session } from '@supabase/supabase-js'
 import { db, onLocalChange } from './db'
-import { normalizePlant, type Bed, type Moodboard, type Photo, type Plant, type Planting } from './types'
+import { normalizePlant, type Bed, type Moodboard, type Photo, type Plant, type Planting, type Project } from './types'
 
 // Veřejné údaje projektu (publishable key je určený pro klienta; data chrání RLS).
 const SUPABASE_URL = 'https://ekdgudafcryrqtaohdjd.supabase.co'
@@ -11,12 +11,12 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true },
 })
 
-type Kind = 'plant' | 'bed' | 'planting' | 'moodboard'
-type Row = Plant | Bed | Planting | Moodboard
-const tables = { plant: db.plants, bed: db.beds, planting: db.plantings, moodboard: db.moodboards } as const
+type Kind = 'plant' | 'bed' | 'planting' | 'moodboard' | 'project'
+type Row = Plant | Bed | Planting | Moodboard | Project
+const tables = { plant: db.plants, bed: db.beds, planting: db.plantings, moodboard: db.moodboards, project: db.projects } as const
 /** Druhy přidané později: mají vlastní značku odeslání a chyba (např. starší schéma
  *  v Supabase) nezastaví synchronizaci ostatních dat. */
-const LATER_KINDS: Kind[] = ['moodboard']
+const LATER_KINDS: Kind[] = ['moodboard', 'project']
 
 export type SyncState =
   | { status: 'off' }

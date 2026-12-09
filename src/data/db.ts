@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
-import { normalizePlant, type Bed, type Moodboard, type Plant, type Planting } from './types'
+import { normalizePlant, type Bed, type Moodboard, type Plant, type Planting, type Project } from './types'
 
 export const db = new Dexie('trvalky') as Dexie & {
   plants: EntityTable<Plant, 'id'>
@@ -7,6 +7,7 @@ export const db = new Dexie('trvalky') as Dexie & {
   plantings: EntityTable<Planting, 'id'>
   meta: EntityTable<{ key: string; value: unknown }, 'key'>
   moodboards: EntityTable<Moodboard, 'id'>
+  projects: EntityTable<Project, 'id'>
 }
 
 db.version(1).stores({
@@ -35,6 +36,9 @@ db.version(3)
 
 db.version(4).stores({
   moodboards: 'id, updatedAt',
+})
+db.version(5).stores({
+  projects: 'id, updatedAt',
 })
 
 type Listener = () => void
@@ -72,7 +76,7 @@ export async function fixNonUuidIds(): Promise<number> {
   if (!bad.length) return 0
   const map = new Map<string, string>()
   for (const p of bad) map.set(p.id, await stableUuid(p.id))
-  await db.transaction('rw', [db.plants, db.plantings, db.moodboards], async () => {
+  await db.transaction('rw', [db.plants, db.plantings, db.moodboards, db.projects], async () => {
     for (const p of bad) {
       const id = map.get(p.id)!
       if (!(await db.plants.get(id))) await db.plants.put({ ...p, id })
@@ -84,12 +88,13 @@ export async function fixNonUuidIds(): Promise<number> {
         pl.updatedAt = Date.now()
       }
     })
-    await db.moodboards.toCollection().modify((m) => {
-      if (m.plantIds?.some((x) => map.has(x))) {
-        m.plantIds = m.plantIds.map((x) => map.get(x) ?? x)
-        m.updatedAt = Date.now()
-      }
-    })
+    for (const t of [db.moodboards, db.projects] as const)
+      await (t as typeof db.moodboards).toCollection().modify((m) => {
+        if (m.plantIds?.some((x) => map.has(x))) {
+          m.plantIds = m.plantIds.map((x) => map.get(x) ?? x)
+          m.updatedAt = Date.now()
+        }
+      })
   })
   notify()
   return bad.length
@@ -135,6 +140,24 @@ export async function saveMoodboard(m: Moodboard) {
   notify()
 }
 
+export async function saveProject(p: Project) {
+  await db.projects.put({ ...p, updatedAt: Date.now() })
+  notify()
+}
+
+export async function deleteProject(id: string) {
+  await db.projects.update(id, { deleted: true, updatedAt: Date.now() })
+  notify()
+}
+
+/** Přidá rostlinu do projektu, nebo ji z něj odebere. */
+export async function toggleInProject(projectId: string, plantId: string) {
+  const p = await db.projects.get(projectId)
+  if (!p) return
+  const has = p.plantIds.includes(plantId)
+  await saveProject({ ...p, plantIds: has ? p.plantIds.filter((x) => x !== plantId) : [...p.plantIds, plantId] })
+}
+
 export async function deleteMoodboard(id: string) {
   await db.moodboards.update(id, { deleted: true, updatedAt: Date.now() })
   notify()
@@ -155,6 +178,7 @@ interface Backup {
   beds: Bed[]
   plantings: Planting[]
   moodboards?: Moodboard[]
+  projects?: Project[]
 }
 
 async function blobToDataUrl(b: Blob): Promise<string> {
@@ -187,6 +211,7 @@ export async function exportBackup(): Promise<Blob> {
     beds: await db.beds.toArray(),
     plantings: await db.plantings.toArray(),
     moodboards: await db.moodboards.toArray(),
+    projects: await db.projects.toArray(),
   }
   return new Blob([JSON.stringify(data)], { type: 'application/json' })
 }
@@ -210,29 +235,30 @@ export async function importBackup(file: File): Promise<number> {
   if (data.app !== 'trvalky') throw new Error('Soubor není záloha aplikace TRS.')
   // Synchronizace vyžaduje UUID: textová ID převedeme na stálá UUID ještě před transakcí.
   const idMap = new Map<string, string>()
-  for (const rows of [data.plants, data.beds, data.plantings, data.moodboards ?? []] as { id: string }[][])
+  for (const rows of [data.plants, data.beds, data.plantings, data.moodboards ?? [], data.projects ?? []] as { id: string }[][])
     for (const r of rows) if (!isUuid(r.id) && !idMap.has(r.id)) idMap.set(r.id, await stableUuid(r.id))
   if (idMap.size) {
     const fix = (id: string) => idMap.get(id) ?? id
-    for (const rows of [data.plants, data.beds, data.plantings, data.moodboards ?? []] as { id: string }[][])
+    for (const rows of [data.plants, data.beds, data.plantings, data.moodboards ?? [], data.projects ?? []] as { id: string }[][])
       for (const r of rows) r.id = fix(r.id)
     for (const pl of data.plantings) {
       pl.plantId = fix(pl.plantId)
       pl.bedId = fix(pl.bedId)
     }
-    for (const m of data.moodboards ?? []) m.plantIds = m.plantIds.map(fix)
+    for (const m of [...(data.moodboards ?? []), ...(data.projects ?? [])]) m.plantIds = m.plantIds.map(fix)
   }
   // mimo transakci: převod by ji jinak uzavřel
   data.plants = await Promise.all(data.plants.map(dataUrlPhotosToBlobs))
   let n = 0
   // importované záznamy dostanou čas importu, aby je synchronizace odeslala do cloudu
   const stamp = Date.now()
-  await db.transaction('rw', [db.plants, db.beds, db.plantings, db.moodboards], async () => {
+  await db.transaction('rw', [db.plants, db.beds, db.plantings, db.moodboards, db.projects], async () => {
     for (const [table, rows] of [
       [db.plants, data.plants],
       [db.beds, data.beds],
       [db.plantings, data.plantings],
       [db.moodboards, data.moodboards ?? []],
+      [db.projects, data.projects ?? []],
     ] as const) {
       for (let row of rows as { id: string; updatedAt: number }[]) {
         if (table === db.plants) row = normalizePlant(row as Plant)
